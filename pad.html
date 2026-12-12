@@ -279,8 +279,11 @@ if (!/^[A-Za-z0-9_-]{16,64}$/.test(secret) || !(window.crypto && crypto.subtle))
         $('who').textContent = String(m.label || 'Golden Goal').slice(0, 40);
       }
       if (m.t === 'ctx') {
-        $('lA').textContent = m.mine ? 'Shoot' : 'Jockey';
-        $('sA').textContent = m.mine ? 'hold to power' : 'hold to contain';
+        /* The shootout: flick the stick to aim (or to pick a side in goal),
+           then hold Shoot and let go — or press Dive to commit. */
+        $('lA').textContent = m.pen === 'keep' ? 'Dive' : m.mine ? 'Shoot' : 'Jockey';
+        $('sA').textContent = m.pen === 'shoot' ? 'flick stick to aim · hold' : m.pen === 'keep' ? 'flick stick to pick a side'
+                            : m.mine ? 'hold to power' : 'hold to contain';
         $('lP').textContent = 'Pass';
         $('lY').textContent = m.mine ? 'Through' : (m.pro ? 'Call' : 'Switch');
       }

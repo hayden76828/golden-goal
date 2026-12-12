@@ -21395,6 +21395,14 @@ const LAWS = {
   setT:   2.40,   // how long a restart takes to become live
   setCall: 0.55,  // the whistle beat, before anybody walks anywhere
   setReady: 0.50, // the beat everybody is set for, before the ball is live
+  /* …but a restart is not live until its TAKER is on the ball.  The taker is
+     whoever was nearest, and from ten or thirty metres away he did not reach
+     the line in 2.4 s — so the throw-in was thrown from inside the pitch and
+     the corner crossed by a man thirteen metres from the flag.  The set now
+     waits past `setT` for him to arrive (`setTakerReady`), up to `setWait`
+     more, after which he is stood on his spot as a last resort. */
+  setNear: 0.30,  // m from his spot that counts as arrived — tight, so a throw is from the line
+  setWait: 4.00,  // s past `setT` the set will wait for him
   /* The kick-off, and the same idea as the restart above: everybody WALKS the
      last few metres into position instead of being stood on the mark.
 
@@ -30226,7 +30234,13 @@ function updatePossession(dt) {
     const nl = Math.hypot(nx, nz) || 1;
     const ux = nx / nl, uz = nz / nl;
     const vn = bVel.x * ux + bVel.z * uz;
-    if (vn < 0) {                                   // it is actually coming at him
+    /* A ball already going AWAY from him has gone past him, and has not
+       touched him.  This used to fall through and write `lastTouch` anyway,
+       so a clearance that skimmed past a presser and rolled out came back as
+       YOUR throw-in — reported from couch play as "I kicked it out and still
+       took the throw".  No deflection, no touch: it stays the striker's. */
+    if (vn >= 0) return;
+    {                                               // it is actually coming at him
       /* Not a mirror.  A shin is not a wall: half the pace is gone and the
          ball leaves along the body's normal as much as along the reflection,
          which is why blocks squirt sideways and loop up rather than firing
@@ -30641,10 +30655,10 @@ function setLabel(S) {
    `moveToward` goes on turning the facing the whole time, so the walk into
    position starts from men already looking the right way.  Both ends are
    smoothstepped: a linear ramp off a standing start is a lurch. */
-function setPace() {
+function setPace(noTaper) {
   const T = LAWS.setT, t = M.phaseT;
   const up = clamp(t / Math.max(LAWS.setCall, 1e-3), 0, 1);
-  const dn = clamp((T - t) / Math.max(LAWS.setReady, 1e-3), 0, 1);
+  const dn = noTaper ? 1 : clamp((T - t) / Math.max(LAWS.setReady, 1e-3), 0, 1);
   const k = Math.min(up, dn);
   return k * k * (3 - 2 * k);
 }
@@ -30671,7 +30685,16 @@ function aiSetPiece(a, dt) {
     const aimX = S.kind === 'goal' ? dTeam * 24 : dTeam * HALF_L;
     const aimZ = S.kind === 'corner' ? 0 : S.z * .35;
     const ux = aimX - S.x, uz = aimZ - S.z, ul = Math.hypot(ux, uz) || 1;
-    moveToward(a, S.x - ux / ul * .95, S.z - uz / ul * .95, 7.4 * pace, dt);
+    const sx = S.x - ux / ul * .95, sz = S.z - uz / ul * .95;
+    S.spot = [sx, sz];
+    /* The taker does not taper: the set waits for him (`setTakerReady`), and
+       slowing him to a stop short of the ball is what put throw-ins ten
+       metres inside the pitch.  `moveToward` brakes him onto the spot by
+       itself, so arriving is still a stride and not a halt.  From a long way
+       off he runs rather than walks — a corner's nearest man can be forty
+       metres from the flag. */
+    const gap = Math.hypot(sx - a.pos.x, sz - a.pos.z);
+    moveToward(a, sx, sz, (gap > 8 ? 8.6 : 7.4) * setPace(true), dt);
     /* …and on your own goal kick you point it.  After `moveToward`, which
        stops steering the facing the moment he is on his spot, so the tug of
        war lasts only as long as his walk to the ball — and a keeper starts
@@ -30734,6 +30757,21 @@ function enforceSetSpacing() {
     a.pos.x = clamp(a.pos.x, -HALF_L - 5, HALF_L + 5);
     a.pos.z = clamp(a.pos.z, -HALF_W - 4, HALF_W + 4);
   }
+}
+
+/* Is the taker standing on the ball?  The set does not go live until he is —
+   see `LAWS.setNear`.  Past `setWait` he is put there, because a restart has
+   to happen and nobody can dismiss it; that is a fallback for a man who was
+   knocked over or blocked in, not the normal path. */
+function setTakerReady() {
+  const S = M.set;
+  if (!S || !S.taker || !S.spot) return true;
+  const t = S.taker;
+  if (Math.hypot(t.pos.x - S.spot[0], t.pos.z - S.spot[1]) < LAWS.setNear) return true;
+  if (M.phaseT < LAWS.setT + LAWS.setWait) return false;
+  t.pos.x = S.spot[0]; t.pos.z = S.spot[1];
+  t.vx = 0; t.vz = 0; t.spd = 0; t.wspd = 0;
+  return true;
 }
 
 function endSet() {
@@ -31532,7 +31570,7 @@ function tickMatch(dt) {
       M.set.shown = true;
       ui.decision(setLabel(M.set));
     }
-    if (M.phaseT > LAWS.setT) endSet();
+    if (M.phaseT > LAWS.setT && setTakerReady()) endSet();
   } else if (M.phase === 'play') {
     M.time += dt;
     if (M.setBack > 0) M.setBack = Math.max(0, M.setBack - dt);
@@ -33235,6 +33273,7 @@ function gamepadSource() {
         /* Stick Y is positive DOWNWARD, which is the opposite of `mz`. */
         const st = padStick(ax[0] || 0, ax[1] || 0, PAD_V);
         mx += st.x; mz -= st.y;
+        if (!menu && !grabbing) penStick(prev, st.x, -st.y, seat);
         if (menu && !navDir && !grabbing) {
           if (Math.abs(mx) > .5 || Math.abs(mz) > .5)
             navDir = Math.abs(mx) > Math.abs(mz) ? (mx > 0 ? 'right' : 'left') : (mz > 0 ? 'up' : 'down');
@@ -33830,8 +33869,17 @@ function phoneMsg(m) {
     const p = PHONE.pads[m.id]; if (!p) return;
     p.lastT = phoneNow();
     const i = p.intent;
+    const wasAc = i.action;
     i.mx = clamp(+m.mx || 0, -1, 1); i.mz = clamp(+m.mz || 0, -1, 1);
     i.sprint = !!m.sp; i.action = !!m.ac;
+    /* The shootout wants presses and a phone streams a state — see
+       `penStick`.  Only in the shootout: everywhere else the held state IS the
+       control (the shot charges off `action` held), and a press on top of it
+       would head or jockey as well. */
+    if (PEN.on && p.seat >= 0) {
+      if (i.action && !wasAc) pressBind('action', p.seat);
+      penStick(p, i.mx, i.mz, p.seat);
+    }
   } else if (m.t === 'press') {
     const p = PHONE.pads[m.id];
     if (p) p.lastT = phoneNow();
@@ -33936,8 +33984,13 @@ function phoneTick() {
     const p = PHONE.pads[id];
     if (p.seat < 0) continue;
     const man = p.seat === 0 ? M.ctrl : M.ctrl2;
-    const mine = !!man && M.possess === man;
-    if (mine !== p.mine) { p.mine = mine; phoneSend({ t: 'ctx', id: p.id, mine, pro: !!PRO.on }); }
+    /* In the shootout nobody "has the ball": the big button is Shoot for
+       whoever is taking this kick, and that is what the phone should say. */
+    const mine = PEN.on ? (couch() ? penSeatOf(PEN.turn) === p.seat : PEN.turn === M.userTeam)
+                        : !!man && M.possess === man;
+    const pen = PEN.on ? (mine ? 'shoot' : 'keep') : '';
+    const key = mine + pen;
+    if (key !== p.mine) { p.mine = key; phoneSend({ t: 'ctx', id: p.id, mine, pro: !!PRO.on, pen }); }
   }
 }
 /* The phone panel: on couch setup while couch play is picked, and on the
@@ -35763,6 +35816,23 @@ function penFinish(winner) {
   audio.whistle(.9);
 }
 
+/* THE SHOOTOUT FROM A STICK.  The shootout is played in PRESSES — a tap
+   nudges the aim, a press of the action button starts the charge — and a
+   keyboard and a d-pad make presses.  A phone makes none: its stick and its
+   Shoot button are a held state streamed to the game, so in couch play the
+   phones could not aim, could not shoot and could not dive, and the shootout
+   simply timed itself out.  An analog stick on a pad was the same.  This turns
+   a stick flicked past half-way into one press of that direction, with
+   hysteresis so a thumb resting near the threshold does not machine-gun it;
+   `st` is whatever per-device object can carry the last direction. */
+function penStick(st, mx, mz, seat) {
+  const m = Math.max(Math.abs(mx), Math.abs(mz));
+  let dir = st.penDir || '';
+  if (m < .35) dir = '';
+  else if (m > .6) dir = Math.abs(mx) > Math.abs(mz) ? (mx > 0 ? 'right' : 'left') : (mz > 0 ? 'up' : 'down');
+  if (dir && dir !== st.penDir && PEN.on) pressBind(dir, seat);
+  st.penDir = dir;
+}
 /* Takes a BIND NAME, so the shootout gets the d-pad for free — the aim keys
    ARE the movement keys, and having them agree by construction is the point of
    there being one table. */
@@ -42641,7 +42711,7 @@ if (typeof window !== 'undefined' && window.__TEST__) window.__TEST__({
   mpSlots, mpDelete, mpStoreRead, renderMySlots, renderMyBuild, MYUI, teamsBackTo,
   mpMakePlayer, mpOverall, mpRank, mpVerdict, mpBestVerdict,
   mpLedger, mpRaw, mpRating, mpShapeFrac, mpKick, mpGoal, tickMp, syncMpRing, mpRing, matchSummaryHTML, ctrlMark, ctrlMarkWho, syncCtrlMark, marksOff,
-  PHONE, phoneMsg, phoneOn, couchSplit,
+  PHONE, phoneMsg, phoneOn, couchSplit, penSeatOf, setTakerReady,
   COUCH, couch, humanTeam, isCtrl, asSeat, seatNow: () => SEAT, KB2, PADS2, KEY_P2, camTps, couchLine, couchSeatPads, padSeat, lockOf, POWER,
   mpObjFor, mpObjDone, mpObjCount, mpXpFor, mpPointCost, mpDevStats, mpSpend, mpBank,
   mpRival, mpForm, mpSelScore, mpSelected, mpInstallSquad, mpBegin, mpClear,
