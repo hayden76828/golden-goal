@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!-- The phone half of Golden Goal's phone controllers. Opened from the QR
+     code the game shows; talks to the game through the link below. See
+     BRIEF.md, *Phones as controllers*. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c1c14">
+<title>Golden Goal pad</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--c:#7fc8ff;--ink:#f4efe2;--bg:#0c1c14}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 15px/1.3 system-ui,-apple-system,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#top{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:14px;letter-spacing:.02em;pointer-events:none;z-index:3}
+#net{display:block;margin-top:4px;font-size:11px;opacity:.45;font-weight:700}
+#who{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.35);border:2px solid var(--c);color:var(--c);font-weight:800}
+#stick{position:fixed;left:0;top:0;bottom:0;width:50%}
+#base,#nub{position:absolute;border-radius:50%;pointer-events:none;display:none}
+#base{width:150px;height:150px;margin:-75px 0 0 -75px;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+#nub{width:68px;height:68px;margin:-34px 0 0 -34px;background:var(--c);opacity:.9}
+#hint{position:fixed;left:25%;top:55%;transform:translate(-50%,-50%);opacity:.4;font-size:13px;text-align:center;pointer-events:none}
+#btns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));top:56px;width:min(46%,330px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:12px}
+.b{border-radius:22px;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.b small{font-size:11px;opacity:.6;font-weight:700;margin-top:3px;text-transform:none;letter-spacing:0}
+.b.down{background:var(--c);color:#0c1c14;border-color:var(--c)}
+#bA{grid-row:span 2;font-size:22px;background:rgba(127,200,255,.16)}
+#cover{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;z-index:9}
+#cover b{font-size:22px}#cover[hidden]{display:none}
+#rot{display:none}
+@media (orientation:portrait){#rot{display:flex;position:fixed;inset:0;z-index:10;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px}}
+</style></head><body>
+<div id="top"><span id="who">Golden Goal</span><small id="net"></small></div>
+<div id="stick"><div id="base"></div><div id="nub"></div></div>
+<div id="hint">Drag anywhere here to move</div>
+<div id="btns">
+  <div class="b" id="bA" data-h="ac"><span id="lA">Shoot</span><small id="sA">hold to power</small></div>
+  <div class="b" data-p="pass"><span id="lP">Pass</span></div>
+  <div class="b" data-p="swap"><span id="lY">Through</span></div>
+  <div class="b" data-p="tackle"><span>Tackle</span></div>
+  <div class="b" data-h="sp"><span>Sprint</span></div>
+</div>
+<div id="cover"><b id="cT">Connecting…</b><span id="cS"></span></div>
+<div id="rot">Turn your phone sideways</div>
+<script>
+/*LINK>*/
+/* THE LINK — phones and the game, with nothing running on the computer.
+   Identical in world-cup-26.html and pad.html; `_verify.js` holds them equal.
+
+   Neither a web page nor a phone can accept a connection, but both can open
+   one, so each opens one outward to a public MQTT broker and they meet in a
+   room there.  Two brokers at once (EMQX and HiveMQ, both free, no account):
+   every message goes out on both and the receiver keeps the first copy, so
+   one broker being down or slow costs nothing.  Measured from California,
+   ~90 ms there and back through either — the localhost.run tunnel was ~530 ms
+   one way.
+
+   THE ROOM IS PRIVATE.  The room's secret is in the QR code's #fragment,
+   which a browser never sends anywhere.  The broker topic is a hash of it and
+   every message is AES-GCM sealed with a key hashed from it, so someone
+   watching the public broker sees noise on a random topic and cannot press
+   anyone's buttons.
+
+   STRAIGHT THROUGH WHEN IT CAN.  Once the two have heard each other, the
+   phone offers a WebRTC data channel (signalled through the broker).  Where
+   the networks allow it — a phone on mobile data, or on ordinary home Wi-Fi
+   — messages then go phone→computer directly as well.  Nothing waits on it:
+   every message still goes through the brokers, and the copy that arrives
+   first is the one used.  Duplicates are recognised by sender and sequence;
+   a stick reading older than one already applied is dropped. */
+function ggLink(opts) {
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  const te = new TextEncoder(), td = new TextDecoder();
+  const sess = Math.random().toString(36).slice(2, 10);
+  const L = { closed: false, socks: [], dc: Object.create(null), pc: Object.create(null), from: Object.create(null), seq: 0 };
+  let key = null, base = '';
+  const ready = (async () => {
+    const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+    base = 'gg26/' + hex(await crypto.subtle.digest('SHA-256', te.encode('gg26/topic/' + opts.secret))).slice(0, 32);
+    const k = await crypto.subtle.digest('SHA-256', te.encode('gg26/key/' + opts.secret));
+    key = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  })();
+  const state = () => {
+    if (opts.onState) opts.onState({ brokers: L.socks.filter(s => s && s.ok).length, direct: Object.keys(L.dc).length });
+  };
+
+  /* ── MQTT 3.1.1, the minimum: connect, subscribe, publish at QoS 0, ping ── */
+  const vint = n => { const o = []; do { let b = n & 127; n >>>= 7; if (n) b |= 128; o.push(b); } while (n); return o; };
+  const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const pkt = (h, body) => {
+    const v = vint(body.length), u = new Uint8Array(1 + v.length + body.length);
+    u[0] = h; u.set(v, 1); u.set(body, 1 + v.length); return u;
+  };
+  function open(i) {
+    if (L.closed) return;
+    let ws;
+    try { ws = new WebSocket(BROKERS[i], ['mqtt']); } catch (e) { setTimeout(() => open(i), 4000); return; }
+    ws.binaryType = 'arraybuffer';
+    const s = { ws, ok: false }; L.socks[i] = s;
+    let buf = new Uint8Array(0), beat = 0;
+    ws.onopen = async () => {
+      await ready;
+      const id = 'gg' + opts.me + sess + i;
+      ws.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 30, ...str(id)]));
+    };
+    ws.onmessage = e => {
+      const c = new Uint8Array(e.data), n = new Uint8Array(buf.length + c.length);
+      n.set(buf); n.set(c, buf.length); buf = n;
+      for (;;) {
+        let len = 0, mul = 1, o = 1;
+        for (;;) { if (o >= buf.length) return; const b = buf[o++]; len += (b & 127) * mul; mul *= 128; if (!(b & 128)) break; if (o > 4) { ws.close(); return; } }
+        if (buf.length < o + len) return;
+        const type = buf[0] >> 4, p = buf.slice(o, o + len);
+        buf = buf.slice(o + len);
+        if (type === 2) {                                   // CONNACK
+          if (p[1] !== 0) { ws.close(); return; }
+          ws.send(pkt(0x82, [0, 1, ...str(base + '/' + opts.sub), 0]));
+        } else if (type === 9) {                            // SUBACK
+          s.ok = true; state();
+          beat = setInterval(() => { try { ws.send(Uint8Array.of(0xC0, 0)); } catch (x) {} }, 20000);
+          if (opts.onUp) opts.onUp();
+        } else if (type === 3) {                            // PUBLISH (QoS 0: no packet id)
+          const tl = (p[0] << 8) | p[1];
+          got(p.slice(2 + tl));
+        }
+      }
+    };
+    ws.onclose = () => {
+      clearInterval(beat);
+      if (L.socks[i] === s) L.socks[i] = null;
+      state();
+      if (!L.closed) setTimeout(() => open(i), 3000);
+    };
+    ws.onerror = () => {};
+  }
+  async function got(payload) {
+    if (payload.length < 13 || payload.length > 8192) return;
+    let m;
+    try {
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: payload.slice(0, 12) }, key, payload.slice(12));
+      m = JSON.parse(td.decode(pt));
+    } catch (e) { return; }                                 // not ours, or tampered with
+    deliver(m);
+  }
+
+  /* ── first copy wins ── */
+  function deliver(m) {
+    if (!m || typeof m !== 'object' || typeof m.f !== 'string' || m.f === opts.me || !/^[A-Za-z0-9]{1,16}$/.test(m.f)) return;
+    const q = +m.q;
+    if (!(q > 0)) return;
+    let st = L.from[m.f];
+    if (!st || st.s !== m.s) st = L.from[m.f] = { s: m.s, seen: new Set(), top: 0, stick: 0 };
+    if (st.seen.has(q)) return;
+    st.seen.add(q);
+    if (q > st.top) st.top = q;
+    if (st.seen.size > 400) for (const x of st.seen) if (x < st.top - 200) st.seen.delete(x);
+    if (m.t === 'in') { if (q < st.stick) return; st.stick = q; }
+    if (m.t === 'rtc') { rtc(m); return; }
+    opts.onMsg(m);
+  }
+
+  /* ── send on every path there is ── */
+  L.send = (msg, to) => {
+    const m = Object.assign({}, msg, { f: opts.me, s: sess, q: ++L.seq });
+    const txt = JSON.stringify(m);
+    const dc = L.dc[to || 'G'];
+    if (dc && dc.readyState === 'open') { try { dc.send(txt); } catch (e) {} }
+    ready.then(async () => {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(txt)));
+      const topic = str(base + '/' + opts.pub), body = new Uint8Array(topic.length + 12 + ct.length);
+      body.set(topic); body.set(iv, topic.length); body.set(ct, topic.length + 12);
+      const p = pkt(0x30, body);
+      for (const s of L.socks) if (s && s.ok) { try { s.ws.send(p); } catch (e) {} }
+    });
+  };
+
+  /* ── the direct path ── */
+  const gathered = pc => new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, 2500);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+  function wire(dc, peer) {
+    dc.onopen = () => { L.dc[peer] = dc; state(); };
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.f === peer) deliver(m); };
+    dc.onclose = () => { if (L.dc[peer] === dc) { delete L.dc[peer]; state(); } };
+  }
+  function hang(peer) {
+    const pc = L.pc[peer];
+    delete L.pc[peer]; delete L.dc[peer];
+    if (pc) { try { pc.close(); } catch (e) {} }
+    state();
+  }
+  function newPc(peer) {
+    hang(peer);
+    const pc = new RTCPeerConnection({ iceServers: ICE });
+    L.pc[peer] = pc;
+    pc.onconnectionstatechange = () => {
+      if (L.pc[peer] === pc && /failed|closed/.test(pc.connectionState)) { hang(peer); L.lastCall = Date.now(); }
+    };
+    return pc;
+  }
+  /* The phone calls; the game answers.  One call at a time, and not again
+     for 15 s after one fails, so a network that blocks it is not hammered. */
+  L.call = async () => {
+    if (L.closed || typeof RTCPeerConnection === 'undefined' || L.pc.G || Date.now() - (L.lastCall || 0) < 15000) return;
+    L.lastCall = Date.now();
+    try {
+      const pc = newPc('G');
+      wire(pc.createDataChannel('gg', { ordered: false, maxRetransmits: 0 }), 'G');
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+      if (L.pc.G === pc) L.send({ t: 'rtc', sdp: pc.localDescription.sdp });
+    } catch (e) { hang('G'); }
+  };
+  async function rtc(m) {
+    if (typeof RTCPeerConnection === 'undefined' || typeof m.sdp !== 'string' || m.sdp.length > 6000) return;
+    try {
+      if (opts.me === 'G') {                               // an offer from a phone
+        const pc = newPc(m.f);
+        pc.ondatachannel = e => wire(e.channel, m.f);
+        await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        await gathered(pc);
+        if (L.pc[m.f] === pc) L.send({ t: 'rtc', id: m.f, sdp: pc.localDescription.sdp }, m.f);
+      } else if (m.f === 'G' && m.id === opts.me && L.pc.G && L.pc.G.signalingState === 'have-local-offer') {
+        await L.pc.G.setRemoteDescription({ type: 'answer', sdp: m.sdp });
+      }
+    } catch (e) { hang(opts.me === 'G' ? m.f : 'G'); }
+  }
+
+  L.drop = peer => { hang(peer); delete L.from[peer]; };
+  L.close = () => {
+    L.closed = true;
+    for (const p in L.pc) hang(p);
+    for (const s of L.socks) if (s) { try { s.ws.close(); } catch (e) {} }
+  };
+  BROKERS.forEach((_, i) => open(i));
+  return L;
+}
+/*<LINK*/
+{
+const S = { mx: 0, mz: 0, sp: false, ac: false };
+let last = '', seated = false, gameSess = '', link = null;
+const $ = id => document.getElementById(id);
+/* The room's secret is the #fragment of the address in the QR code: it never
+   leaves this phone except as the key the link seals messages with. */
+const secret = decodeURIComponent(location.hash.slice(1));
+let me = '';
+try { me = sessionStorage.getItem('gg.pad.id') || ''; } catch (e) {}
+if (!/^[a-z0-9]{8}$/.test(me)) {
+  me = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  try { sessionStorage.setItem('gg.pad.id', me); } catch (e) {}
+}
+function cover(t, s) { $('cover').hidden = !t; if (t) { $('cT').textContent = t; $('cS').textContent = s || ''; } }
+function send(o) { if (link) link.send(o); }
+function hi() { send({ t: 'hi', w: seated ? 0 : 1 }); }
+if (!/^[A-Za-z0-9_-]{16,64}$/.test(secret) || !(window.crypto && crypto.subtle)) {
+  cover('Scan the code on the game', 'Open Golden Goal on the computer, turn on Phone controller, and scan the QR code it shows with this phone’s camera.');
+} else {
+  cover('Connecting…', 'Over Wi-Fi or mobile data — either works.');
+  link = ggLink({
+    secret, me, sub: 'p', pub: 'g',
+    onUp: hi,
+    onState: st => {
+      $('net').textContent = st.direct ? 'direct' : st.brokers ? 'online' : 'offline';
+      if (!st.brokers && !st.direct) { seated = false; cover('Reconnecting…', 'Looking for the internet.'); }
+      else if (!seated) cover('Waiting for the game…', 'Keep Golden Goal open on the computer with Phone controller turned on.');
+    },
+    onMsg: m => {
+      if (m.f !== 'G' || (m.id && m.id !== me)) return;
+      if (m.s !== gameSess) { gameSess = m.s; link.drop('G'); link.lastCall = 0; seated = false; }
+      if (m.t === 'game') hi();
+      if (m.t === 'seat') {
+        seated = true; cover('');
+        document.documentElement.style.setProperty('--c', /^#[0-9a-f]{3,8}$/i.test(m.colour) ? m.colour : '#7fc8ff');
+        $('who').textContent = String(m.label || 'Golden Goal').slice(0, 40);
+      }
+      if (m.t === 'ctx') {
+        $('lA').textContent = m.mine ? 'Shoot' : 'Jockey';
+        $('sA').textContent = m.mine ? 'hold to power' : 'hold to contain';
+        $('lP').textContent = 'Pass';
+        $('lY').textContent = m.mine ? 'Through' : (m.pro ? 'Call' : 'Switch');
+      }
+      link.call();
+    },
+  });
+  setInterval(hi, 2000);
+  addEventListener('pagehide', () => send({ t: 'bye' }));
+}
+function pushState(force) {
+  const s = JSON.stringify(S);
+  if (!force && s === last) return;
+  last = s; send(Object.assign({ t: 'in' }, S));
+}
+setInterval(() => { if (S.mx || S.mz || S.sp || S.ac) pushState(true); }, 33);
+// stick
+let sid = null, ox = 0, oy = 0;
+const R = 60, base = $('base'), nub = $('nub');
+$('stick').addEventListener('pointerdown', e => {
+  e.preventDefault(); if (sid !== null) return;
+  sid = e.pointerId; ox = e.clientX; oy = e.clientY;
+  base.style.display = nub.style.display = 'block';
+  base.style.left = nub.style.left = ox + 'px'; base.style.top = nub.style.top = oy + 'px';
+  $('hint').style.display = 'none';
+  $('stick').setPointerCapture(e.pointerId);
+});
+$('stick').addEventListener('pointermove', e => {
+  if (e.pointerId !== sid) return;
+  let dx = e.clientX - ox, dy = e.clientY - oy;
+  const d = Math.hypot(dx, dy);
+  if (d > R) { dx *= R / d; dy *= R / d; }
+  nub.style.left = (ox + dx) + 'px'; nub.style.top = (oy + dy) + 'px';
+  const k = d < 8 ? 0 : 1;
+  S.mx = +(dx / R * k).toFixed(2); S.mz = +(-dy / R * k).toFixed(2);
+  pushState();
+});
+const stickEnd = e => {
+  if (e.pointerId !== sid) return;
+  sid = null; S.mx = S.mz = 0; base.style.display = nub.style.display = 'none'; pushState(true);
+};
+$('stick').addEventListener('pointerup', stickEnd);
+$('stick').addEventListener('pointercancel', stickEnd);
+// buttons
+for (const b of document.querySelectorAll('.b')) {
+  const h = b.dataset.h, p = b.dataset.p;
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); b.classList.add('down');
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (h) { S[h] = true; pushState(true); if (h === 'sp') send({ t: 'press', n: 'sprint' }); }
+    if (p) send({ t: 'press', n: p });
+    b.setPointerCapture(e.pointerId);
+  });
+  const up = () => { b.classList.remove('down'); if (h) { S[h] = false; pushState(true); } };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+}
+// keep the screen on where the phone allows it
+async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (x) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+wake();
+document.addEventListener('contextmenu', e => e.preventDefault());
+/* NO ZOOM, EVER.  Holding the stick with one thumb and pressing Shoot with the
+   other is, to Safari, a pinch — it zoomed in and stuck there, with Shoot off
+   the edge of the screen.  iOS ignores user-scalable=no, so the gestures
+   themselves are cancelled: Safari's own gesture events, every touch's
+   default (the pad runs on pointer events, which still fire), and the
+   double-tap.  If it zooms anyway, rewriting the viewport tag snaps it back. */
+{
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'touchstart', 'touchmove', 'dblclick'])
+    document.addEventListener(t, stop, { passive: false });
+  const vp = document.querySelector('meta[name=viewport]'), base = vp.content;
+  const unzoom = () => {
+    if (!window.visualViewport || visualViewport.scale <= 1.01) return;
+    vp.content = base + ',minimum-scale=1';
+    requestAnimationFrame(() => { vp.content = base; window.scrollTo(0, 0); });
+  };
+  if (window.visualViewport) { visualViewport.addEventListener('resize', unzoom); visualViewport.addEventListener('scroll', unzoom); }
+  setInterval(unzoom, 1000);
+}
+}
+</script></body></html>
