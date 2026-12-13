@@ -18054,7 +18054,7 @@ const TEAMS = [
   T('GER','Germany',           'E',89,['zigzag','#f4f5f7','#111318','#111318','#f4f5f7','',['#111318','#d8141e','#f2c200']]),
   T('CUW','Curaçao',           'E',65,['solid','#1e40e0','#f9d616','#1e40e0','#1e40e0']),
   T('CIV','Ivory Coast',       'E',78,['side','#f26a10','#0a9a50','#f26a10','#f26a10']),
-  T('ECU','Ecuador',           'E',79,['solid','#ffdc14','#0a1c40','#0a1c40','#0a1c40']),
+  T('ECU','Ecuador',           'E',79,['solid','#ffdc14','#132a5c','#132a5c','#132a5c']),
   // F
   T('NED','Netherlands',       'F',88,['solid','#ff5a2c','#111318','#111318','#ff5a2c']),
   T('JPN','Japan',             'F',82,['tonal','#0b1f6e','#ffffff','#f4f6f8','#0b1f6e']),
@@ -18293,21 +18293,21 @@ const KIT_AWAY = {
   KOR: ['tonal','#8f74cd','#e0dcf0','#8f74cd','#8f74cd'],
   CZE: ['solid','#f4f6f8','#1e2a52','#f4f6f8','#f4f6f8'],
   CAN: ['tonal','#141517','#f4f6f8','#141517','#141517'],
-  BIH: ['solid','#f4f6f8','#0b2272','#f4f6f8','#f4f6f8'],
+  BIH: ['solid','#f4f6f8','#0b2272','#f4f6f8','#f4f6f8','#0b2272'],
   QAT: ['solid','#f8f6ee','#8a1538','#f8f6ee','#f8f6ee'],
-  SUI: ['tonal','#d6eadf','#e30613','#d6eadf','#d6eadf'],
-  BRA: ['tonal','#14204a','#ffdf3a','#111318','#111318'],
+  SUI: ['tonal','#cdeccb','#2b3560','#d6eadf','#d6eadf'],
+  BRA: ['tonal','#24449a','#ffdf3a','#24449a','#111318'],
   MAR: ['solid','#f6efe6','#c8102e','#f4f6f8','#f4f6f8'],
   HAI: ['solid','#f4f6fb','#e01020','#f4f6fb','#f4f6fb'],
   SCO: ['solid','#f2545b','#4c2882','#4c2882','#f2545b'],
-  USA: ['tonal','#16181a','#b0b4bc','#16181a','#16181a'],
-  PAR: ['solid','#14183c','#d8141e','#14183c','#14183c'],
-  AUS: ['tonal','#00553c','#ffb81c','#00553c','#00553c'],
+  USA: ['tonal','#1e2744','#d8141e','#1e2744','#1e2744'],
+  PAR: ['solid','#16204a','#2bb3c8','#14183c','#14183c'],
+  AUS: ['yoke','#0f5a45','#f0735a','#0f5a45','#0f5a45'],
   TUR: ['solid','#f4f6f8','#e30a17','#f4f6f8','#f4f6f8'],
-  GER: ['solid','#0a1a33','#5fe3cf','#5fe3cf','#5fe3cf'],
+  GER: ['solid','#15264a','#5fe3cf','#5fe3cf','#5fe3cf'],
   CUW: ['solid','#f8f0cc','#1e40e0','#f8f0cc','#f8f0cc'],
   CIV: ['solid','#f4f6f2','#f26a10','#f4f6f2','#f4f6f2'],
-  ECU: ['solid','#0a1c40','#ffdc14','#0a1c40','#0a1c40'],
+  ECU: ['solid','#132a5c','#ffdc14','#132a5c','#132a5c'],
   NED: ['solid','#f4f6f8','#ff5a2c','#ff5a2c','#f4f6f8'],
   JPN: ['solid','#f2f2f0','#1c1c28','#1c1c28','#f2f2f0'],
   TUN: ['solid','#e70013','#ffffff','#e70013','#e70013'],
@@ -18318,7 +18318,7 @@ const KIT_AWAY = {
   ESP: ['solid','#f1ede2','#6a2335','#6a2335','#6a2335'],
   CPV: ['solid','#f4f6f8','#1a3cb0','#f4f6f8','#f4f6f8'],
   KSA: ['solid','#f4f6f8','#00563f','#f4f6f8','#f4f6f8'],
-  URU: ['solid','#170c1e','#9cc4ee','#170c1e','#170c1e'],
+  URU: ['yoke','#171c38','#3a5cff','#171c38','#171c38'],
   FRA: ['solid','#d6ece4','#1a3270','#d6ece4','#d6ece4'],
   SEN: ['solid','#00704a','#fdef42','#00704a','#00704a'],
   IRQ: ['solid','#1f8a50','#f4f6f8','#1f8a50','#1f8a50'],
@@ -22211,7 +22211,9 @@ function makeBallTexture() {
      cross     a Nordic cross in the trim colour, bordered in accents[0], on
                the FRONT only: the upright off-centre to the wearer's right
                (u ≈ .94), the arm across the chest — Norway
-     band      one horizontal band across the chest — Latvia */
+     band      one horizontal band across the chest — Latvia
+     yoke      the top of the shirt in the trim colour, fading into the body —
+               Australia's coral-to-green away, Uruguay's royal chest */
 const kitCache = {};
 function kitGK(kit) {
   /* The keeper's shirt is a near-black with a green trim, and a near-black
@@ -22293,6 +22295,10 @@ function makeKitTexture(kit, isGK) {
       x.fillRect(0, S * (.30 - w * 1.4), S * .25, S * w * 2.8);        // … and right of it
     };
     bar(.075, acc[0]); bar(.040, alt);
+  } else if (pat === 'yoke') {
+    const g = x.createLinearGradient(0, 0, 0, S * .42);
+    g.addColorStop(0, alt); g.addColorStop(.45, alt); g.addColorStop(1, base);
+    x.fillStyle = g; x.fillRect(0, 0, S, S * .42);
   } else if (pat === 'band') {
     x.fillStyle = alt; x.fillRect(0, S * .26, S, S * .12);
   } else if (pat === 'tonal') {
