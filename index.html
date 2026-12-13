@@ -18021,71 +18021,75 @@ STR.zh = {
 
 /* ════════════════════════════════════════════════════════════════
    1. TEAM DATA — the real 2026 draw
-   kit = [pattern, shirt, shirt2, shorts, socks]
-   patterns: solid | vstripe | hoop | sash | half | check | shoulder
+   kit = [pattern, shirt, trim, shorts, socks, sleeves?, accents?] — the
+   patterns and the two optional slots are written up over `makeKitTexture`.
+   THE COLOURS ARE THE REAL KITS (Dec 2026 audit): each read off the
+   national-team article's kit drawing with its overlays composited, checked
+   against the release notes where the two disagreed. The away kits are
+   section 1b-ter. Re-check with `kit-lab*.html` (node build-lab.js).
    ════════════════════════════════════════════════════════════════ */
 const T = (code, name, group, rating, kit) => ({ code, name, group, rating, kit });
 const TEAMS = [
   // A
-  T('MEX','Mexico',            'A',79,['solid'  ,'#0b6b3a','#ffffff','#0b6b3a','#0b6b3a']),
-  T('RSA','South Africa',      'A',72,['solid'  ,'#f4c518','#0b6b3a','#f4c518','#f4c518']),
-  T('KOR','South Korea',       'A',78,['solid'  ,'#d0212f','#1b2f6e','#1b2f6e','#d0212f']),
-  T('CZE','Czechia',           'A',76,['solid'  ,'#c8102e','#ffffff','#ffffff','#1b3a8f']),
+  T('MEX','Mexico',            'A',79,['tonal','#146b48','#c8102e','#f4f6f8','#c8102e']),
+  T('RSA','South Africa',      'A',72,['solid','#fce53d','#0f8c4a','#0f8c4a','#fce53d']),
+  T('KOR','South Korea',       'A',78,['tonal','#d81e30','#111318','#111318','#d81e30']),
+  T('CZE','Czechia',           'A',76,['solid','#d7141a','#ffffff','#11306e','#11306e']),
   // B
-  T('CAN','Canada',            'B',77,['solid'  ,'#d0202f','#ffffff','#d0202f','#d0202f']),
-  T('BIH','Bosnia & Herz.',    'B',74,['solid'  ,'#12386e','#f4c518','#12386e','#12386e']),
-  T('QAT','Qatar',             'B',71,['solid'  ,'#8a1538','#ffffff','#ffffff','#8a1538']),
-  T('SUI','Switzerland',       'B',80,['solid'  ,'#d52b1e','#ffffff','#ffffff','#d52b1e']),
+  T('CAN','Canada',            'B',77,['tonal','#d80621','#ffffff','#d80621','#d80621']),
+  T('BIH','Bosnia & Herz.',    'B',74,['pin','#0b2272','#d4b83a','#0b2272','#0b2272']),
+  T('QAT','Qatar',             'B',71,['tonal','#8a1538','#ffffff','#8a1538','#8a1538']),
+  T('SUI','Switzerland',       'B',80,['solid','#e30613','#ffffff','#e30613','#e30613']),
   // C
-  T('BRA','Brazil',            'C',90,['solid'  ,'#f7d117','#0b8c3a','#1b3a8f','#ffffff']),
-  T('MAR','Morocco',           'C',84,['solid'  ,'#c1272d','#0b6b3a','#c1272d','#c1272d']),
-  T('HAI','Haiti',             'C',66,['solid'  ,'#1b3a8f','#d0202f','#1b3a8f','#1b3a8f']),
-  T('SCO','Scotland',          'C',76,['solid'  ,'#12315e','#ffffff','#ffffff','#12315e']),
+  T('BRA','Brazil',            'C',90,['side','#ffdf3a','#109a4a','#2f6fe0','#f4f6f8']),
+  T('MAR','Morocco',           'C',84,['shoulder','#c8102e','#0b7a48','#0b7a48','#c8102e']),
+  T('HAI','Haiti',             'C',66,['solid','#1530c8','#e01020','#1530c8','#1530c8']),
+  T('SCO','Scotland',          'C',76,['solid','#0e1a40','#ffffff','#0e1a40','#0e1a40']),
   // D
-  T('USA','United States',     'D',80,['shoulder','#f2f4f8','#c8102e','#f2f4f8','#f2f4f8']),
-  T('PAR','Paraguay',          'D',75,['vstripe','#d0202f','#ffffff','#1b3a8f','#1b3a8f']),
-  T('AUS','Australia',         'D',74,['solid'  ,'#f4c518','#0b6b3a','#0b6b3a','#f4c518']),
-  T('TUR','Türkiye',           'D',79,['solid'  ,'#d52b1e','#ffffff','#ffffff','#d52b1e']),
+  T('USA','United States',     'D',80,['wave','#f6f6f2','#d8141e','#232d48','#f6f6f2']),
+  T('PAR','Paraguay',          'D',75,['vstripe','#d8141e','#ffffff','#1b46d6','#f4f6f8']),
+  T('AUS','Australia',         'D',74,['solid','#ffb81c','#00553c','#00553c','#f4f6f8']),
+  T('TUR','Türkiye',           'D',79,['tonal','#e30a17','#ffffff','#e30a17','#e30a17']),
   // E
-  T('GER','Germany',           'E',89,['shoulder','#f2f4f8','#111318','#111318','#f2f4f8']),
-  T('CUW','Curaçao',           'E',65,['solid'  ,'#1b3a8f','#f4c518','#1b3a8f','#1b3a8f']),
-  T('CIV','Ivory Coast',       'E',78,['solid'  ,'#f26522','#ffffff','#ffffff','#f26522']),
-  T('ECU','Ecuador',           'E',79,['solid'  ,'#f4c518','#1b3a8f','#1b3a8f','#d0202f']),
+  T('GER','Germany',           'E',89,['zigzag','#f4f5f7','#111318','#111318','#f4f5f7','',['#111318','#d8141e','#f2c200']]),
+  T('CUW','Curaçao',           'E',65,['solid','#1e40e0','#f9d616','#1e40e0','#1e40e0']),
+  T('CIV','Ivory Coast',       'E',78,['side','#f26a10','#0a9a50','#f26a10','#f26a10']),
+  T('ECU','Ecuador',           'E',79,['solid','#ffdc14','#0a1c40','#0a1c40','#0a1c40']),
   // F
-  T('NED','Netherlands',       'F',88,['solid'  ,'#f26a13','#111318','#111318','#f26a13']),
-  T('JPN','Japan',             'F',82,['solid'  ,'#141e5a','#ffffff','#141e5a','#141e5a']),
-  T('SWE','Sweden',            'F',77,['solid'  ,'#f5c518','#1b3a8f','#1b3a8f','#f5c518']),
-  T('TUN','Tunisia',           'F',74,['solid'  ,'#f2f4f8','#d0202f','#f2f4f8','#f2f4f8']),
+  T('NED','Netherlands',       'F',88,['solid','#ff5a2c','#111318','#111318','#ff5a2c']),
+  T('JPN','Japan',             'F',82,['tonal','#0b1f6e','#ffffff','#f4f6f8','#0b1f6e']),
+  T('SWE','Sweden',            'F',77,['solid','#ffe600','#1d4fc4','#1d4fc4','#ffe600']),
+  T('TUN','Tunisia',           'F',74,['solid','#f4f6f8','#e70013','#f4f6f8','#f4f6f8']),
   // G
-  T('BEL','Belgium',           'G',85,['solid'  ,'#c8102e','#111318','#c8102e','#c8102e']),
-  T('EGY','Egypt',             'G',76,['solid'  ,'#c8102e','#ffffff','#111318','#f2f4f8']),
-  T('IRN','Iran',              'G',76,['solid'  ,'#f2f4f8','#0b8c3a','#f2f4f8','#f2f4f8']),
-  T('NZL','New Zealand',       'G',68,['solid'  ,'#f2f4f8','#111318','#111318','#f2f4f8']),
+  T('BEL','Belgium',           'G',85,['solid','#e30613','#111318','#111318','#111318']),
+  T('EGY','Egypt',             'G',76,['tonal','#e4002b','#111318','#f4f6f8','#111318']),
+  T('IRN','Iran',              'G',76,['tonal','#f4f6f8','#239f40','#f4f6f8','#f4f6f8']),
+  T('NZL','New Zealand',       'G',68,['tonal','#f2f2f2','#111318','#f2f2f2','#f2f2f2']),
   // H
-  T('ESP','Spain',             'H',94,['solid'  ,'#c8102e','#f4c518','#12224f','#111318']),
-  T('CPV','Cape Verde',        'H',71,['solid'  ,'#1b4fa0','#ffffff','#1b4fa0','#1b4fa0']),
-  T('KSA','Saudi Arabia',      'H',71,['solid'  ,'#f2f4f8','#0b8c3a','#f2f4f8','#f2f4f8']),
-  T('URU','Uruguay',           'H',83,['solid'  ,'#5aa0dc','#111318','#111318','#111318']),
+  T('ESP','Spain',             'H',94,['tonal','#c60b1e','#f1bf00','#12204a','#12204a','#12204a']),
+  T('CPV','Cape Verde',        'H',71,['solid','#1a3cb0','#e01020','#0e1e70','#0e1e70']),
+  T('KSA','Saudi Arabia',      'H',71,['tonal','#00563f','#f4f6f8','#00563f','#00563f']),
+  T('URU','Uruguay',           'H',83,['solid','#9cc4ee','#111318','#111318','#111318']),
   // I
-  T('FRA','France',            'I',93,['solid'  ,'#1b2f6e','#ffffff','#f2f4f8','#c8102e']),
-  T('SEN','Senegal',           'I',82,['solid'  ,'#f2f4f8','#0b8c3a','#0b8c3a','#f2f4f8']),
-  T('IRQ','Iraq',              'I',71,['solid'  ,'#0b8c3a','#ffffff','#0b8c3a','#0b8c3a']),
-  T('NOR','Norway',            'I',82,['solid'  ,'#c8102e','#1b2f6e','#f2f4f8','#c8102e']),
+  T('FRA','France',            'I',93,['tonal','#1a3270','#ffffff','#f4f6f8','#e4002b']),
+  T('SEN','Senegal',           'I',82,['side','#f6f6f6','#00853f','#f6f6f6','#f6f6f6']),
+  T('IRQ','Iraq',              'I',71,['solid','#f4f6f8','#111318','#f4f6f8','#f4f6f8']),
+  T('NOR','Norway',            'I',82,['cross','#c8102e','#00205b','#f4f6f8','#00205b','',['#f4f6f8']]),
   // J
-  T('ARG','Argentina',         'J',93,['vstripe','#75aadb','#ffffff','#12224f','#f2f4f8']),
-  T('ALG','Algeria',           'J',76,['solid'  ,'#f2f4f8','#0b8c3a','#f2f4f8','#f2f4f8']),
-  T('AUT','Austria',           'J',79,['solid'  ,'#c8102e','#ffffff','#c8102e','#c8102e']),
-  T('JOR','Jordan',            'J',70,['solid'  ,'#c8102e','#111318','#c8102e','#c8102e']),
+  T('ARG','Argentina',         'J',93,['vstripe','#75aadb','#ffffff','#16204a','#16204a']),
+  T('ALG','Algeria',           'J',76,['solid','#f4f6f8','#007a4d','#f4f6f8','#f4f6f8']),
+  T('AUT','Austria',           'J',79,['solid','#ed2939','#111318','#111318','#ed2939','#111318']),
+  T('JOR','Jordan',            'J',70,['shoulder','#f4f6f8','#ce1126','#f4f6f8','#f4f6f8']),
   // K
-  T('POR','Portugal',          'K',89,['solid'  ,'#c8102e','#0b6b3a','#0b6b3a','#c8102e']),
-  T('COD','DR Congo',          'K',74,['solid'  ,'#1b6fd0','#f4c518','#1b6fd0','#1b6fd0']),
-  T('UZB','Uzbekistan',        'K',72,['solid'  ,'#f2f4f8','#1b7fd0','#1b7fd0','#f2f4f8']),
-  T('COL','Colombia',          'K',83,['solid'  ,'#f4c518','#1b3a8f','#1b3a8f','#c8102e']),
+  T('POR','Portugal',          'K',89,['solid','#c8102e','#006a4e','#c8102e','#c8102e']),
+  T('COD','DR Congo',          'K',74,['tonal','#18b4ec','#e4002b','#18b4ec','#18b4ec']),
+  T('UZB','Uzbekistan',        'K',72,['solid','#f4f6f8','#1036c8','#f4f6f8','#f4f6f8']),
+  T('COL','Colombia',          'K',83,['solid','#fce500','#d8141e','#0a5ad0','#d8141e']),
   // L
-  T('ENG','England',           'L',91,['solid'  ,'#f4f6fa','#12224f','#12224f','#f4f6fa']),
-  T('CRO','Croatia',           'L',84,['check'  ,'#e8203a','#ffffff','#12224f','#12224f']),
-  T('GHA','Ghana',             'L',74,['solid'  ,'#f2f4f8','#111318','#111318','#f2f4f8']),
-  T('PAN','Panama',            'L',70,['solid'  ,'#c8102e','#ffffff','#12224f','#c8102e']),
+  T('ENG','England',           'L',91,['solid','#f4f6f8','#12204a','#f4f6f8','#f4f6f8']),
+  T('CRO','Croatia',           'L',84,['check','#e4002b','#ffffff','#f4f6f8','#f4f6f8','#f4f6f8']),
+  T('GHA','Ghana',             'L',74,['tonal','#f4f6f8','#111318','#f4f6f8','#f4f6f8']),
+  T('PAN','Panama',            'L',70,['solid','#e4141e','#0b2a78','#e4141e','#e4141e']),
 ];
 
 /* ── SEX — WHICH GAME THIS IS ────────────────────────────────────────
@@ -18134,56 +18138,56 @@ const isW = () => SEX === 'w';
 const X = (code, name, rating, kit) => ({ code, name, group: null, rating, kit });
 const EXTRA_TEAMS = [
   // ── UEFA ──
-  X('ITA','Italy',              88,['solid'  ,'#1b4fa0','#ffffff','#ffffff','#1b4fa0']),
-  X('DEN','Denmark',            82,['solid'  ,'#c8102e','#ffffff','#f2f4f8','#c8102e']),
-  X('POL','Poland',             79,['solid'  ,'#f2f4f8','#d0202f','#d0202f','#f2f4f8']),
-  X('SRB','Serbia',             79,['solid'  ,'#c8102e','#ffffff','#12224f','#c8102e']),
-  X('UKR','Ukraine',            78,['solid'  ,'#f4c518','#1b5fc4','#1b5fc4','#f4c518']),
-  X('WAL','Wales',              77,['solid'  ,'#c8102e','#0b6b3a','#c8102e','#c8102e']),
-  X('RUS','Russia',             76,['solid'  ,'#c8102e','#f4c518','#1b3a8f','#c8102e']),
-  X('HUN','Hungary',            75,['solid'  ,'#c8102e','#ffffff','#f2f4f8','#0b8c3a']),
-  X('GRE','Greece',             74,['solid'  ,'#f2f4f8','#0d5eaf','#0d5eaf','#f2f4f8']),
-  X('IRL','Ireland',            74,['solid'  ,'#0b8c3a','#f4c518','#f2f4f8','#0b8c3a']),
-  X('SVK','Slovakia',           73,['solid'  ,'#1b3a8f','#ffffff','#1b3a8f','#1b3a8f']),
-  X('GEO','Georgia',            73,['solid'  ,'#f2f4f8','#c8102e','#f2f4f8','#f2f4f8']),
-  X('ROU','Romania',            73,['solid'  ,'#f4c518','#c8102e','#1b3a8f','#f4c518']),
-  X('SVN','Slovenia',           72,['solid'  ,'#f2f4f8','#0b8c3a','#f2f4f8','#f2f4f8']),
-  X('ISL','Iceland',            72,['solid'  ,'#1b4fa0','#ffffff','#1b4fa0','#1b4fa0']),
-  X('ISR','Israel',             71,['solid'  ,'#1b4fa0','#ffffff','#f2f4f8','#1b4fa0']),
-  X('ALB','Albania',            71,['solid'  ,'#c8102e','#111318','#c8102e','#c8102e']),
-  X('BUL','Bulgaria',           70,['solid'  ,'#f2f4f8','#0b8c3a','#0b8c3a','#f2f4f8']),
-  X('FIN','Finland',            70,['solid'  ,'#f2f4f8','#1b5fc4','#1b5fc4','#f2f4f8']),
-  X('NIR','Northern Ireland',   69,['solid'  ,'#0b5d33','#f2f4f8','#0b5d33','#0b5d33']),
-  X('MKD','North Macedonia',    68,['solid'  ,'#c8102e','#f4c518','#c8102e','#c8102e']),
-  X('MNE','Montenegro',         67,['solid'  ,'#a01834','#f4c518','#a01834','#a01834']),
+  X('ITA','Italy',              88,['solid','#0a5cc0','#ffffff','#f4f6f8','#0a5cc0']),
+  X('DEN','Denmark',            82,['solid','#d8141e','#ffffff','#d8141e','#d8141e']),
+  X('POL','Poland',             79,['solid','#f4f6f8','#dc143c','#dc143c','#f4f6f8']),
+  X('SRB','Serbia',             79,['tonal','#1a2ec8','#ffffff','#1a2ec8','#1a2ec8']),
+  X('UKR','Ukraine',            78,['solid','#f5d71e','#0057b8','#f5d71e','#f5d71e']),
+  X('WAL','Wales',              77,['tonal','#e4141e','#00843d','#e4141e','#e4141e']),
+  X('RUS','Russia',             76,['solid','#d62718','#ffffff','#d62718','#d62718']),
+  X('HUN','Hungary',            75,['solid','#c8143c','#ffffff','#f4f6f8','#2e7d4f']),
+  X('GRE','Greece',             74,['solid','#f4f6f8','#2850a0','#f4f6f8','#f4f6f8']),
+  X('IRL','Ireland',            74,['solid','#007a3d','#f4f6f8','#007a3d','#007a3d']),
+  X('SVK','Slovakia',           73,['solid','#0b3ee0','#ffffff','#0b3ee0','#0b3ee0','#0a1a64']),
+  X('GEO','Georgia',            73,['solid','#f4f6f8','#d8141e','#f4f6f8','#f4f6f8']),
+  X('ROU','Romania',            73,['solid','#fcd116','#002b7f','#fcd116','#fcd116']),
+  X('SVN','Slovenia',           72,['solid','#f4f6f8','#005ce6','#f4f6f8','#f4f6f8']),
+  X('ISL','Iceland',            72,['solid','#0a40e8','#ffffff','#0a40e8','#0a40e8']),
+  X('ISR','Israel',             71,['solid','#f4f6f8','#14146a','#f4f6f8','#f4f6f8']),
+  X('ALB','Albania',            71,['solid','#e41e20','#111318','#111318','#111318']),
+  X('BUL','Bulgaria',           70,['solid','#f4f6f8','#00966e','#00966e','#d62612']),
+  X('FIN','Finland',            70,['solid','#f4f6f8','#0a3cff','#f4f6f8','#f4f6f8']),
+  X('NIR','Northern Ireland',   69,['solid','#1f6a4c','#f4f6f8','#1f6a4c','#1f504c']),
+  X('MKD','North Macedonia',    68,['tonal','#d20000','#ffe600','#d20000','#d20000']),
+  X('MNE','Montenegro',         67,['solid','#e4141e','#f2c200','#e4141e','#e4141e']),
   // ── CONMEBOL ──
-  X('CHI','Chile',              76,['solid'  ,'#c8102e','#1b3a8f','#1b3a8f','#f2f4f8']),
-  X('PER','Peru',               75,['sash'   ,'#f2f4f8','#c8102e','#f2f4f8','#f2f4f8']),
-  X('VEN','Venezuela',          72,['solid'  ,'#6d1f33','#ffffff','#6d1f33','#6d1f33']),
-  X('BOL','Bolivia',            68,['solid'  ,'#0b8c3a','#f4c518','#f2f4f8','#0b8c3a']),
+  X('CHI','Chile',              76,['solid','#e4141e','#ffffff','#1a50f0','#f4f6f8']),
+  X('PER','Peru',               75,['sash','#f4f6f8','#d91023','#f4f6f8','#f4f6f8']),
+  X('VEN','Venezuela',          72,['solid','#6d1f33','#f2c200','#6d1f33','#6d1f33']),
+  X('BOL','Bolivia',            68,['solid','#0b4b28','#f4f6f8','#f4f6f8','#f4f6f8']),
   // ── CONCACAF ──
-  X('CRC','Costa Rica',         74,['solid'  ,'#c8102e','#1b3a8f','#1b3a8f','#c8102e']),
-  X('JAM','Jamaica',            72,['solid'  ,'#f4c518','#111318','#111318','#f4c518']),
-  X('HON','Honduras',           68,['solid'  ,'#f2f4f8','#1b7fd0','#1b7fd0','#f2f4f8']),
-  X('TRI','Trinidad & Tobago',  67,['solid'  ,'#c8102e','#111318','#111318','#c8102e']),
-  X('SLV','El Salvador',        65,['solid'  ,'#1b6fd0','#ffffff','#1b6fd0','#1b6fd0']),
-  X('CUB','Cuba',               62,['solid'  ,'#c8102e','#ffffff','#1b3a8f','#c8102e']),
+  X('CRC','Costa Rica',         74,['tonal','#dc2828','#ffffff','#1e2464','#dc2828']),
+  X('JAM','Jamaica',            72,['zigzag','#f5d130','#111318','#3cb464','#f5d130','',['#111318','#3cb464']]),
+  X('HON','Honduras',           68,['solid','#f4f6f8','#3cc8ff','#f4f6f8','#f4f6f8']),
+  X('TRI','Trinidad & Tobago',  67,['solid','#e4141e','#111318','#111318','#e4141e','#111318']),
+  X('SLV','El Salvador',        65,['solid','#1a4be0','#ffffff','#1a4be0','#1a4be0']),
+  X('CUB','Cuba',               62,['solid','#d0021b','#14145a','#14145a','#d0021b']),
   // ── CAF ──
-  X('NGA','Nigeria',            79,['solid'  ,'#0b8c3a','#ffffff','#0b8c3a','#0b8c3a']),
-  X('CMR','Cameroon',           76,['solid'  ,'#0b8c3a','#c8102e','#c8102e','#f4c518']),
-  X('MLI','Mali',               74,['solid'  ,'#f4c518','#0b8c3a','#f4c518','#f4c518']),
-  X('BFA','Burkina Faso',       70,['solid'  ,'#0b6b3a','#c8102e','#0b6b3a','#0b6b3a']),
-  X('GUI','Guinea',             70,['solid'  ,'#c8102e','#f4c518','#0b8c3a','#c8102e']),
-  X('ZAM','Zambia',             69,['solid'  ,'#0b8c3a','#f26522','#0b8c3a','#0b8c3a']),
-  X('ANG','Angola',             66,['solid'  ,'#c8102e','#f4c518','#111318','#c8102e']),
-  X('TOG','Togo',               65,['solid'  ,'#f4c518','#0b8c3a','#0b8c3a','#f4c518']),
+  X('NGA','Nigeria',            79,['tonal','#0f6e45','#9fe773','#1f9a62','#1f9a62']),
+  X('CMR','Cameroon',           76,['solid','#007a3d','#ce1126','#ce1126','#fcd116']),
+  X('MLI','Mali',               74,['solid','#f4f6f8','#14641e','#f4f6f8','#f4f6f8']),
+  X('BFA','Burkina Faso',       70,['solid','#14904a','#e4141e','#14904a','#14904a']),
+  X('GUI','Guinea',             70,['solid','#ce1126','#fcd116','#fcd116','#009460']),
+  X('ZAM','Zambia',             69,['solid','#198a2a','#ef7d00','#198a2a','#198a2a']),
+  X('ANG','Angola',             66,['solid','#d8141e','#111318','#111318','#d8141e','#111318']),
+  X('TOG','Togo',               65,['solid','#ffc61e','#00843d','#ffe000','#ffe000']),
   // ── AFC ──
-  X('UAE','United Arab Emirates',70,['solid' ,'#f2f4f8','#c8102e','#f2f4f8','#f2f4f8']),
-  X('OMA','Oman',               68,['solid'  ,'#c8102e','#ffffff','#f2f4f8','#c8102e']),
-  X('CHN','China',              66,['solid'  ,'#c8102e','#f4c518','#f2f4f8','#c8102e']),
-  X('VIE','Vietnam',            65,['solid'  ,'#c8102e','#f4c518','#c8102e','#c8102e']),
-  X('PRK','North Korea',        64,['solid'  ,'#c8102e','#ffffff','#c8102e','#c8102e']),
-  X('KUW','Kuwait',             64,['solid'  ,'#1b5fc4','#ffffff','#1b5fc4','#1b5fc4']),
+  X('UAE','United Arab Emirates',70,['solid','#f4f6f8','#b40014','#b40014','#f4f6f8']),
+  X('OMA','Oman',               68,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('CHN','China',              66,['solid','#e4141e','#ffde00','#e4141e','#e4141e']),
+  X('VIE','Vietnam',            65,['solid','#e4141e','#f2c200','#e4141e','#e4141e']),
+  X('PRK','North Korea',        64,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('KUW','Kuwait',             64,['solid','#0a3cff','#ffffff','#0a3cff','#0a3cff']),
 
   /* ── Confederation depth ──
      A tournament scoped to one confederation needs more nations in it than
@@ -18192,55 +18196,55 @@ const EXTRA_TEAMS = [
      Cup of 16; Oceania was New Zealand on its own. These are the nations that
      make those tournaments a decision rather than a formality. */
   // ── CAF ──
-  X('GAB','Gabon',              67,['solid'  ,'#0b8c3a','#f4c518','#0b8c3a','#0b8c3a']),
-  X('UGA','Uganda',             66,['solid'  ,'#111318','#f4c518','#c8102e','#111318']),
-  X('COG','Congo',              63,['solid'  ,'#c8102e','#0b8c3a','#c8102e','#c8102e']),
-  X('BEN','Benin',              63,['solid'  ,'#0b8c3a','#f4c518','#f4c518','#0b8c3a']),
-  X('GNB','Guinea-Bissau',      63,['solid'  ,'#0b8c3a','#f4c518','#c8102e','#0b8c3a']),
-  X('LBY','Libya',              62,['solid'  ,'#0b6b3a','#ffffff','#0b6b3a','#0b6b3a']),
-  X('EQG','Equatorial Guinea',  62,['solid'  ,'#1b6fd0','#0b8c3a','#f2f4f8','#1b6fd0']),
-  X('MAD','Madagascar',         62,['solid'  ,'#f2f4f8','#0b8c3a','#c8102e','#f2f4f8']),
-  X('MTN','Mauritania',         61,['solid'  ,'#0b6b3a','#f4c518','#0b6b3a','#0b6b3a']),
-  X('SDN','Sudan',              60,['solid'  ,'#c8102e','#111318','#f2f4f8','#c8102e']),
-  X('MOZ','Mozambique',         60,['solid'  ,'#c8102e','#111318','#0b8c3a','#c8102e']),
-  X('NAM','Namibia',            58,['solid'  ,'#1b4fa0','#c8102e','#1b4fa0','#1b4fa0']),
+  X('GAB','Gabon',              67,['solid','#ffdc00','#009e60','#0a46ff','#0a46ff']),
+  X('UGA','Uganda',             66,['tonal','#e4141e','#111318','#e4141e','#e4141e']),
+  X('COG','Congo',              63,['solid','#e4141e','#fcd116','#e4141e','#e4141e']),
+  X('BEN','Benin',              63,['solid','#ffe600','#008751','#ffe600','#ffe600']),
+  X('GNB','Guinea-Bissau',      63,['solid','#e4141e','#fcd116','#e4141e','#e4141e']),
+  X('LBY','Libya',              62,['solid','#e4141e','#111318','#111318','#111318']),
+  X('EQG','Equatorial Guinea',  62,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('MAD','Madagascar',         62,['solid','#0c970c','#e4141e','#f4f6f8','#f4f6f8']),
+  X('MTN','Mauritania',         61,['solid','#00924f','#ffd700','#00924f','#00924f']),
+  X('SDN','Sudan',              60,['solid','#e4141e','#111318','#e4141e','#e4141e']),
+  X('MOZ','Mozambique',         60,['solid','#e4141e','#111318','#111318','#e4141e']),
+  X('NAM','Namibia',            58,['solid','#e4141e','#28b450','#e4141e','#e4141e']),
   // ── AFC ──
-  X('SYR','Syria',              65,['solid'  ,'#c8102e','#ffffff','#c8102e','#c8102e']),
-  X('BHR','Bahrain',            64,['solid'  ,'#c8102e','#ffffff','#c8102e','#c8102e']),
-  X('THA','Thailand',           63,['solid'  ,'#1b3a8f','#c8102e','#1b3a8f','#1b3a8f']),
-  X('TJK','Tajikistan',         62,['solid'  ,'#c8102e','#f4c518','#c8102e','#c8102e']),
-  X('IDN','Indonesia',          61,['solid'  ,'#c8102e','#ffffff','#f2f4f8','#c8102e']),
-  X('LBN','Lebanon',            60,['solid'  ,'#c8102e','#0b8c3a','#f2f4f8','#c8102e']),
-  X('PLE','Palestine',          60,['solid'  ,'#0b6b3a','#c8102e','#111318','#0b6b3a']),
-  X('IND','India',              60,['solid'  ,'#5aa0dc','#f26522','#5aa0dc','#5aa0dc']),
-  X('MAS','Malaysia',           60,['solid'  ,'#f4c518','#111318','#111318','#f4c518']),
-  X('KGZ','Kyrgyzstan',         60,['solid'  ,'#c8102e','#f4c518','#c8102e','#c8102e']),
-  X('TKM','Turkmenistan',       58,['solid'  ,'#0b8c3a','#ffffff','#0b8c3a','#0b8c3a']),
-  X('PHI','Philippines',        57,['solid'  ,'#1b3a8f','#c8102e','#1b3a8f','#1b3a8f']),
-  X('HKG','Hong Kong',          56,['solid'  ,'#c8102e','#ffffff','#c8102e','#c8102e']),
-  X('YEM','Yemen',              52,['solid'  ,'#c8102e','#111318','#111318','#c8102e']),
+  X('SYR','Syria',              65,['solid','#007a3d','#ffffff','#007a3d','#007a3d']),
+  X('BHR','Bahrain',            64,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('THA','Thailand',           63,['solid','#003cb4','#ffffff','#003cb4','#003cb4']),
+  X('TJK','Tajikistan',         62,['solid','#e4141e','#ffffff','#f4f6f8','#007a3d']),
+  X('IDN','Indonesia',          61,['solid','#e8140a','#ffffff','#e8140a','#e8140a']),
+  X('LBN','Lebanon',            60,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('PLE','Palestine',          60,['solid','#e4141e','#007a3d','#e4141e','#e4141e']),
+  X('IND','India',              60,['solid','#00a0e6','#f06400','#00a0e6','#00a0e6']),
+  X('MAS','Malaysia',           60,['tonal','#ffe500','#111318','#111318','#ffe500']),
+  X('KGZ','Kyrgyzstan',         60,['solid','#e4141e','#ffe600','#e4141e','#e4141e']),
+  X('TKM','Turkmenistan',       58,['solid','#287828','#a00014','#287828','#287828','#a00014']),
+  X('PHI','Philippines',        57,['solid','#0038e0','#ffffff','#0038e0','#0038e0']),
+  X('HKG','Hong Kong',          56,['solid','#e4141e','#ffffff','#111318','#e4141e']),
+  X('YEM','Yemen',              52,['solid','#e4141e','#111318','#f4f6f8','#111318']),
   // ── CONCACAF ──
-  X('GUA','Guatemala',          60,['solid'  ,'#5aa0dc','#ffffff','#1b3a8f','#5aa0dc']),
-  X('SUR','Suriname',           60,['solid'  ,'#0b8c3a','#c8102e','#0b8c3a','#0b8c3a']),
-  X('GLP','Guadeloupe',         58,['solid'  ,'#f4c518','#0b8c3a','#111318','#f4c518']),
-  X('MTQ','Martinique',         58,['solid'  ,'#c8102e','#0b8c3a','#111318','#c8102e']),
-  X('NCA','Nicaragua',          55,['solid'  ,'#5aa0dc','#ffffff','#f2f4f8','#5aa0dc']),
-  X('BER','Bermuda',            54,['solid'  ,'#1b4fa0','#c8102e','#1b4fa0','#1b4fa0']),
-  X('GRN','Grenada',            53,['solid'  ,'#0b8c3a','#f4c518','#c8102e','#0b8c3a']),
-  X('SKN','St Kitts & Nevis',   52,['solid'  ,'#0b6b3a','#f4c518','#111318','#0b6b3a']),
+  X('GUA','Guatemala',          60,['solid','#f4f6f8','#14143c','#f4f6f8','#f4f6f8']),
+  X('SUR','Suriname',           60,['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8']),
+  X('GLP','Guadeloupe',         58,['solid','#e4141e','#ffe600','#e4141e','#e4141e']),
+  X('MTQ','Martinique',         58,['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8']),
+  X('NCA','Nicaragua',          55,['solid','#f4f6f8','#0b0fa8','#f4f6f8','#f4f6f8']),
+  X('BER','Bermuda',            54,['solid','#0a1464','#e4141e','#f4f6f8','#0a1464']),
+  X('GRN','Grenada',            53,['solid','#e4141e','#ffe600','#e4141e','#e4141e']),
+  X('SKN','St Kitts & Nevis',   52,['solid','#00843d','#e4141e','#00843d','#00843d']),
   // ── OFC ──
-  X('FIJ','Fiji',               55,['solid'  ,'#f2f4f8','#5aa0dc','#111318','#f2f4f8']),
-  X('TAH','Tahiti',             54,['solid'  ,'#c8102e','#ffffff','#f2f4f8','#c8102e']),
-  X('NCL','New Caledonia',      54,['solid'  ,'#1b4fa0','#c8102e','#1b4fa0','#1b4fa0']),
-  X('SOL','Solomon Islands',    53,['solid'  ,'#1b6fd0','#f4c518','#0b8c3a','#1b6fd0']),
-  X('PNG','Papua New Guinea',   51,['solid'  ,'#c8102e','#111318','#111318','#c8102e']),
-  X('VAN','Vanuatu',            50,['solid'  ,'#f4c518','#0b8c3a','#111318','#f4c518']),
+  X('FIJ','Fiji',               55,['solid','#f4f6f8','#5aa0dc','#111318','#f4f6f8']),
+  X('TAH','Tahiti',             54,['solid','#e4141e','#ffffff','#e4141e','#e4141e']),
+  X('NCL','New Caledonia',      54,['solid','#555a5e','#e4141e','#555a5e','#555a5e']),
+  X('SOL','Solomon Islands',    53,['solid','#fff200','#0a3cff','#0a3cff','#fff200']),
+  X('PNG','Papua New Guinea',   51,['solid','#e4141e','#111318','#e4141e','#e4141e','#111318']),
+  X('VAN','Vanuatu',            50,['solid','#ffee00','#111318','#111318','#ffee00']),
   /* Three that exist because a historical tournament needs them: Latvia
      played Euro 2004, Gambia and Tanzania the 2023 Africa Cup of Nations.
      A real field with a hole in it is not a real field. */
-  X('GAM','Gambia',             62,['solid'  ,'#c8102e','#f2f4f8','#1b4fa0','#c8102e']),
-  X('LVA','Latvia',             60,['solid'  ,'#a01834','#f2f4f8','#a01834','#a01834']),
-  X('TAN','Tanzania',           58,['solid'  ,'#1b6fd0','#f4c518','#1b6fd0','#1b6fd0']),
+  X('GAM','Gambia',             62,['solid','#ce1126','#0c1c8c','#0c1c8c','#3a7728']),
+  X('LVA','Latvia',             60,['band','#9e3039','#ffffff','#9e3039','#9e3039']),
+  X('TAN','Tanzania',           58,['solid','#1a2ef0','#fcd116','#111318','#111318']),
   /* And six more for exactly the same reason, on the women's side: Botswana
      and Burundi played the 2022 Women's Africa Cup of Nations, Chinese Taipei
      and Myanmar the 2022 AFC Women's Asian Cup, and the Dominican Republic
@@ -18251,15 +18255,15 @@ const EXTRA_TEAMS = [
      money with the men's — see `SEX`.  What the women's mode changes is who
      was in the tournament and who runs out of the tunnel, not how good a
      nation is. */
-  X('BOT','Botswana',           56,['solid'  ,'#5aa0dc','#111318','#f2f4f8','#5aa0dc']),
-  X('BDI','Burundi',            52,['solid'  ,'#c8102e','#f2f4f8','#0b8c3a','#c8102e']),
-  X('MYA','Myanmar',            54,['solid'  ,'#f4c518','#0b8c3a','#c8102e','#f4c518']),
-  X('TPE','Chinese Taipei',     52,['solid'  ,'#1b3a8f','#c8102e','#1b3a8f','#1b3a8f']),
-  X('DOM','Dominican Republic', 55,['solid'  ,'#1b4fa0','#c8102e','#f2f4f8','#1b4fa0']),
-  X('PUR','Puerto Rico',        54,['solid'  ,'#c8102e','#1b3a8f','#f2f4f8','#c8102e']),
+  X('BOT','Botswana',           56,['solid','#64b4f0','#111318','#5fb1ff','#5fb1ff','#f4f6f8']),
+  X('BDI','Burundi',            52,['solid','#1eb41e','#e4141e','#1eb41e','#1eb41e']),
+  X('MYA','Myanmar',            54,['solid','#dc1414','#f2c200','#dc1414','#dc1414']),
+  X('TPE','Chinese Taipei',     52,['solid','#0a14b4','#e4141e','#0a14b4','#0a14b4']),
+  X('DOM','Dominican Republic', 55,['solid','#141517','#ce1126','#141517','#141517']),
+  X('PUR','Puerto Rico',        54,['solid','#0a2ee0','#e4141e','#0a20b5','#0a2ee0']),
   /* And Malawi, for the same reason again: drawn into Group C of the 2027
      Women's World Cup on 11 Dec 2026, their first. */
-  X('MWI','Malawi',             56,['solid'  ,'#c8102e','#c8102e','#111318','#c8102e']),
+  X('MWI','Malawi',             56,['solid','#d8141e','#28b450','#d8141e','#d8141e']),
 ];
 /* Everything a nation can be looked up by — kit, rating, flag, name — reads
    off `BY`, so the extras go in here beside the 48. `TEAMS` itself does not
@@ -18268,6 +18272,164 @@ const EXTRA_TEAMS = [
 const ALL_TEAMS = TEAMS.concat(EXTRA_TEAMS);
 const BY = {};
 ALL_TEAMS.forEach(t => { BY[t.code] = t; });
+
+/* ── 1b-ter. THE AWAY KITS ──────────────────────────────────────
+   Each nation's real change strip, read the same way as the home kits in the
+   two tables above: from the kit as the national-team article draws it
+   (colours AND its pattern overlays composited, because the overlay is often
+   what carries the colour — Morocco's shorts are white in the field and
+   green in the drawing, and green on the pitch), cross-checked against the
+   makers' and the federations' release notes wherever the two disagreed.
+   Spain and England are two places the drawing was wrong and the release
+   was not. December 2026; the 48 are their 2026 World Cup kits, the rest the
+   kit each wears now.
+
+   A nation with no entry here plays its change in the generated strip, and
+   so does a nation whose away shirt would clash with what the other side is
+   wearing — `kitOf` and `pickChange`. */
+const KIT_AWAY = {
+  MEX: ['solid','#f2f0e8','#0d392d','#0d392d','#f2f0e8'],
+  RSA: ['solid','#24403c','#dcb687','#f4f6f8','#f4f6f8'],
+  KOR: ['tonal','#8f74cd','#e0dcf0','#8f74cd','#8f74cd'],
+  CZE: ['solid','#f4f6f8','#1e2a52','#f4f6f8','#f4f6f8'],
+  CAN: ['tonal','#141517','#f4f6f8','#141517','#141517'],
+  BIH: ['solid','#f4f6f8','#0b2272','#f4f6f8','#f4f6f8'],
+  QAT: ['solid','#f8f6ee','#8a1538','#f8f6ee','#f8f6ee'],
+  SUI: ['tonal','#d6eadf','#e30613','#d6eadf','#d6eadf'],
+  BRA: ['tonal','#14204a','#ffdf3a','#111318','#111318'],
+  MAR: ['solid','#f6efe6','#c8102e','#f4f6f8','#f4f6f8'],
+  HAI: ['solid','#f4f6fb','#e01020','#f4f6fb','#f4f6fb'],
+  SCO: ['solid','#f2545b','#4c2882','#4c2882','#f2545b'],
+  USA: ['tonal','#16181a','#b0b4bc','#16181a','#16181a'],
+  PAR: ['solid','#14183c','#d8141e','#14183c','#14183c'],
+  AUS: ['tonal','#00553c','#ffb81c','#00553c','#00553c'],
+  TUR: ['solid','#f4f6f8','#e30a17','#f4f6f8','#f4f6f8'],
+  GER: ['solid','#0a1a33','#5fe3cf','#5fe3cf','#5fe3cf'],
+  CUW: ['solid','#f8f0cc','#1e40e0','#f8f0cc','#f8f0cc'],
+  CIV: ['solid','#f4f6f2','#f26a10','#f4f6f2','#f4f6f2'],
+  ECU: ['solid','#0a1c40','#ffdc14','#0a1c40','#0a1c40'],
+  NED: ['solid','#f4f6f8','#ff5a2c','#ff5a2c','#f4f6f8'],
+  JPN: ['solid','#f2f2f0','#1c1c28','#1c1c28','#f2f2f0'],
+  TUN: ['solid','#e70013','#ffffff','#e70013','#e70013'],
+  BEL: ['tonal','#8bd3f0','#111318','#f4f6f8','#f4f6f8'],
+  EGY: ['solid','#f4f6f8','#e4002b','#f4f6f8','#f4f6f8'],
+  IRN: ['solid','#e4141e','#f4f6f8','#e4141e','#e4141e'],
+  NZL: ['tonal','#16171a','#f2f2f2','#111318','#111318'],
+  ESP: ['solid','#f1ede2','#6a2335','#6a2335','#6a2335'],
+  CPV: ['solid','#f4f6f8','#1a3cb0','#f4f6f8','#f4f6f8'],
+  KSA: ['solid','#f4f6f8','#00563f','#f4f6f8','#f4f6f8'],
+  URU: ['solid','#170c1e','#9cc4ee','#170c1e','#170c1e'],
+  FRA: ['solid','#d6ece4','#1a3270','#d6ece4','#d6ece4'],
+  SEN: ['solid','#00704a','#fdef42','#00704a','#00704a'],
+  IRQ: ['solid','#1f8a50','#f4f6f8','#1f8a50','#1f8a50'],
+  NOR: ['solid','#121316','#c8102e','#121316','#121316'],
+  ARG: ['tonal','#141416','#5a3fb0','#141416','#141416'],
+  ALG: ['pin','#007a5a','#00503c','#00503c','#00503c','#00503c'],
+  AUT: ['solid','#f4f2ea','#00403c','#00403c','#f4f2ea'],
+  JOR: ['solid','#e4002b','#f4f6f8','#e4002b','#e4002b'],
+  POR: ['tonal','#f4f6f6','#14a0b4','#14a0b4','#f4f6f6'],
+  COD: ['solid','#f4f6f8','#18b4ec','#f4f6f8','#f4f6f8'],
+  UZB: ['solid','#1036c8','#f4f6f8','#1036c8','#1036c8'],
+  COL: ['tonal','#243561','#c8ff28','#243561','#c8ff28'],
+  ENG: ['solid','#e4002b','#12204a','#12204a','#e4002b'],
+  CRO: ['tonal','#0a2fb4','#e4002b','#0a1e78','#0a1e78'],
+  GHA: ['solid','#f0c45c','#111318','#f0c45c','#f0c45c'],
+  PAN: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  ITA: ['solid','#f4f6f8','#0a5cc0','#3c5078','#f4f6f8'],
+  DEN: ['solid','#f6f2f2','#d8141e','#f6f2f2','#f6f2f2'],
+  POL: ['solid','#d0141e','#f4f6f8','#d0141e','#d0141e'],
+  SRB: ['solid','#f4f6f8','#1a2ec8','#f4f6f8','#f4f6f8'],
+  UKR: ['solid','#0064c8','#f5d71e','#0064c8','#0064c8'],
+  WAL: ['solid','#f0b42c','#14502a','#14502a','#f0b42c'],
+  RUS: ['solid','#f4f6f8','#15466f','#15466f','#15466f'],
+  HUN: ['solid','#f4f6f8','#c8143c','#f4f6f8','#f4f6f8'],
+  GRE: ['solid','#0d4a96','#f4f6f8','#14283c','#14283c'],
+  IRL: ['solid','#f4f6f8','#007a3d','#002850','#f4f6f8'],
+  SVK: ['solid','#f4f6f8','#0b3ee0','#f4f6f8','#f4f6f8'],
+  GEO: ['solid','#141416','#d8141e','#141416','#141416'],
+  ROU: ['solid','#e4141e','#fcd116','#e4141e','#e4141e'],
+  SVN: ['solid','#005ce6','#f4f6f8','#005ce6','#005ce6'],
+  ISL: ['solid','#d6d8da','#e4141e','#d6d8da','#d6d8da'],
+  ISR: ['solid','#1a1ae8','#f4f6f8','#1a1ae8','#1a1ae8'],
+  ALB: ['solid','#fbf8ee','#e41e20','#fbf8ee','#fbf8ee'],
+  BUL: ['solid','#d62612','#f4f6f8','#f4f6f8','#d62612'],
+  FIN: ['solid','#0a3cff','#f4f6f8','#0a3cff','#0a3cff'],
+  NIR: ['solid','#f4f6f8','#1f6a4c','#f4f6f8','#f4f6f8'],
+  MKD: ['solid','#f4f6f8','#d20000','#f4f6f8','#f4f6f8'],
+  MNE: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  CHI: ['solid','#e0d7cd','#504243','#504243','#504243'],
+  PER: ['solid','#141416','#d91023','#141416','#141416'],
+  VEN: ['solid','#fbf8ee','#6d1f33','#fbf8ee','#fbf8ee'],
+  BOL: ['solid','#f4f6f8','#0b4b28','#0b6428','#0b5014'],
+  CRC: ['solid','#cfe0f2','#00003c','#f4f6f8','#f4f6f8'],
+  JAM: ['solid','#141416','#f5d130','#141416','#141416'],
+  HON: ['solid','#3cc8ff','#f4f6f8','#3cc8ff','#3cc8ff'],
+  TRI: ['solid','#f4f6f8','#111318','#f4f6f8','#f4f6f8'],
+  SLV: ['solid','#f4f6f8','#1a4be0','#f4f6f8','#f4f6f8'],
+  CUB: ['solid','#f4f6f8','#d0021b','#f4f6f8','#f4f6f8'],
+  NGA: ['solid','#f4f6f8','#1f9a62','#f4f6f8','#f4f6f8'],
+  CMR: ['solid','#ce1126','#fcd116','#007a3d','#fcd116'],
+  MLI: ['solid','#14641e','#fcd116','#fcd116','#fcd116'],
+  BFA: ['solid','#f4f6f8','#14904a','#f4f6f8','#f4f6f8'],
+  GUI: ['solid','#f4f6f8','#ce1126','#f4f6f8','#f4f6f8'],
+  ZAM: ['solid','#ef8a00','#111318','#111318','#ef8a00'],
+  ANG: ['solid','#141416','#d8141e','#141416','#141416'],
+  TOG: ['solid','#00964e','#ffe000','#00964e','#00964e'],
+  UAE: ['solid','#b40014','#f4f6f8','#f4f6f8','#b40014'],
+  OMA: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  CHN: ['solid','#ffe600','#e4141e','#ffe600','#ffe600'],
+  VIE: ['solid','#eeeeee','#e4141e','#eeeeee','#eeeeee'],
+  PRK: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  KUW: ['solid','#f6d7a0','#00093a','#00093a','#00093a'],
+  GAB: ['solid','#f4f6f8','#009e60','#f4f6f8','#f4f6f8'],
+  COG: ['solid','#f4f6f8','#009543','#f4f6f8','#f4f6f8'],
+  BEN: ['solid','#f4f6f8','#008751','#f4f6f8','#f4f6f8'],
+  GNB: ['solid','#00b464','#fcd116','#00b464','#00b464'],
+  LBY: ['solid','#f4f6f8','#111318','#f4f6f8','#f4f6f8'],
+  EQG: ['solid','#0a3cff','#f4f6f8','#0a3cff','#0a3cff'],
+  MAD: ['solid','#e4141e','#f4f6f8','#e4141e','#f4f6f8'],
+  MTN: ['solid','#f4f6f8','#00924f','#f4f6f8','#f4f6f8'],
+  SDN: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  MOZ: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  NAM: ['solid','#1450ff','#f4f6f8','#1450ff','#1450ff'],
+  SYR: ['solid','#f4f6f8','#007a3d','#f4f6f8','#f4f6f8'],
+  BHR: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  THA: ['solid','#dc1414','#ffc800','#dc1414','#dc1414'],
+  TJK: ['solid','#f4f6f8','#e4141e','#e4141e','#f4f6f8'],
+  IDN: ['solid','#f4f6f8','#e8140a','#f4f6f8','#f4f6f8'],
+  LBN: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  PLE: ['solid','#f4f6f8','#007a3d','#f4f6f8','#f4f6f8'],
+  IND: ['solid','#ff6600','#1450c8','#ff6600','#ff6600'],
+  MAS: ['solid','#00306e','#ffe500','#f4f6f8','#e4141e'],
+  KGZ: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  TKM: ['solid','#f2f2ec','#141414','#141414','#f2f2ec'],
+  PHI: ['solid','#f4f6f8','#0038e0','#f4f6f8','#f4f6f8'],
+  HKG: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  YEM: ['solid','#f4f6f8','#e4141e','#e4141e','#f4f6f8'],
+  GUA: ['solid','#181a38','#f4f6f8','#181a38','#181a38'],
+  SUR: ['solid','#e4141e','#f4f6f8','#e4141e','#e4141e'],
+  GLP: ['solid','#ffe600','#e4141e','#ffe600','#ffe600'],
+  MTQ: ['solid','#ff1400','#111318','#ff1400','#ff1400','#111318'],
+  NCA: ['solid','#0a1478','#ffffff','#0a1478','#0a1478'],
+  BER: ['solid','#f8dcdc','#0a1464','#0a1464','#f4f6f8'],
+  GRN: ['solid','#007800','#ffe600','#007800','#007800'],
+  SKN: ['solid','#e4141e','#00843d','#e4141e','#e4141e'],
+  FIJ: ['solid','#0a3cff','#f4f6f8','#0a3cff','#0a3cff'],
+  TAH: ['solid','#f4f6f8','#e4141e','#f4f6f8','#f4f6f8'],
+  NCL: ['solid','#f4f6f8','#555a5e','#f4f6f8','#f4f6f8'],
+  SOL: ['solid','#147864','#f4f6f8','#f4f6f8','#f4f6f8'],
+  PNG: ['solid','#ffc814','#111318','#ffc814','#ffc814','#111318'],
+  VAN: ['solid','#14a064','#f4f6f8','#14a064','#14a064'],
+  GAM: ['solid','#f4f6f8','#ce1126','#f4f6f8','#f4f6f8'],
+  LVA: ['solid','#f4f6f8','#9e3039','#f4f6f8','#f4f6f8'],
+  BDI: ['solid','#e4141e','#f4f6f8','#e4141e','#e4141e'],
+  MYA: ['solid','#f4f6f8','#dc1414','#f4f6f8','#f4f6f8'],
+  TPE: ['solid','#f4f6f8','#0a14b4','#f4f6f8','#f4f6f8'],
+  DOM: ['solid','#f4f6f8','#ce1126','#f4f6f8','#f4f6f8'],
+  PUR: ['solid','#f0f0ff','#0a2ee0','#f0f0ff','#f0f0ff'],
+  MWI: ['solid','#28b450','#d8141e','#28b450','#28b450'],
+};
+for (const c in KIT_AWAY) if (BY[c]) BY[c].away = KIT_AWAY[c];
 
 /* Confederation, for the custom picker's sections only. Nothing in the match
    or tournament code reads it. Israel plays in UEFA and is filed there. */
@@ -22014,29 +22176,82 @@ function makeBallTexture() {
   return tx(c);
 }
 
-/* ── kit textures: the cylinder torso wraps u 0→1 all the way round ── */
+/* ── kit textures: the cylinder torso wraps u 0→1 all the way round ──
+   FRONT CENTRE IS u = 0 (and 1), the back is u = .5, the flanks are .25 and
+   .75 — a CylinderGeometry starts its sweep on +z and the man faces +z (his
+   number sits at -z). Canvas top is the collar. The torso is about three
+   times as far round as it is tall, so a shape meant to read SQUARE on the
+   shirt is three times wider than it is tall on this canvas: that is why the
+   check is 12 × 4 and not 8 × 8, which drew Croatia's squares as letterbox
+   slots. Sleeves wear the same texture unless the kit names a sleeve colour.
+
+   A kit is [pattern, shirt, trim, shorts, socks, sleeves?, accents?]:
+     sleeves  a hex when the sleeves are a different colour from the body —
+              Spain's navy, Austria's black. Absent or '' means "the shirt".
+     accents  an array of hexes for a pattern that needs more than two
+              colours — Germany's black, red and gold zigzag.
+   PATTERNS, and the shirts that need each one (2026 home unless noted):
+     solid     one colour
+     tonal     one colour with a darker print of large soft shapes — the
+               all-over tonal graphic most 2026 shirts carry (Mexico's
+               calendar stone, Korea, Spain, Türkiye, Canada's leaf, Egypt).
+               It reads as texture up close and vanishes at match distance,
+               which is right: so does the real one.
+     vstripe   ten bold vertical stripes — Argentina, Paraguay
+     pin       thin pinstripes — Bosnia & Herzegovina
+     hoop      horizontal hoops
+     check     the chequerboard — Croatia
+     sash      one diagonal band — Peru
+     half      halves
+     shoulder  a band across the shoulders
+     side      panels down both flanks — Brazil's green, Ivory Coast's green
+     wave      horizontal zigzag stripes over the whole body — the USA
+     zigzag    a zigzag band across the chest, one row per `accents` colour —
+               Germany's black, red and gold after 1990; Jamaica
+     cross     a Nordic cross in the trim colour, bordered in accents[0], on
+               the FRONT only: the upright off-centre to the wearer's right
+               (u ≈ .94), the arm across the chest — Norway
+     band      one horizontal band across the chest — Latvia */
 const kitCache = {};
+function kitGK(kit) {
+  /* The keeper's shirt is a near-black with a green trim, and a near-black
+     outfield shirt (the Dominican Republic's) made the keeper invisible
+     against his own team. Those teams' keepers go to amber. */
+  const dark = lum(kit[1]) < .22 || colDist(kit[1], '#1d1f24') < 70;
+  return dark ? { body: '#f2b705', trim: '#14161b', shorts: '#14161b' }
+              : { body: '#1d1f24', trim: '#3ad17a', shorts: '#15171b' };
+}
 function makeKitTexture(kit, isGK) {
   const key = kit.join('|') + (isGK ? '|gk' : '');
   if (kitCache[key]) return kitCache[key];
-  const [pat, c1, c2, , ] = kit;
+  const pat = kit[0], c1 = kit[1], c2 = kit[2];
+  const acc = Array.isArray(kit[6]) && kit[6].length ? kit[6] : [c2];
   const S = 512;
   const { c, x } = cv(S, S);
-  const base = isGK ? '#1d1f24' : c1;
-  const alt  = isGK ? '#3ad17a' : c2;
+  const gk = isGK ? kitGK(kit) : null;
+  const base = gk ? gk.body : c1;
+  const alt  = gk ? gk.trim : c2;
   x.fillStyle = base; x.fillRect(0, 0, S, S);
 
-  if (pat === 'vstripe') {
+  if (gk) {
+    /* keepers wear their own plain shirt; nothing below applies */
+  } else if (pat === 'vstripe') {
+    /* HALF THE PERIOD, so the two colours are equal. It was S/20 × 1.9 on a
+       period of S/10 — 95% the second colour — and Argentina and Paraguay
+       wore white shirts with hairlines on them. */
     x.fillStyle = alt;
-    for (let i = 0; i < 10; i++) x.fillRect(i * (S / 10) + S / 20, 0, S / 20 * 1.9, S);
+    for (let i = 0; i < 10; i++) x.fillRect(i * (S / 10) + S / 20, 0, S / 20, S);
+  } else if (pat === 'pin') {
+    x.fillStyle = alt;
+    for (let i = 0; i < 28; i++) x.fillRect(i * (S / 28) + S / 56, 0, Math.max(2, S * .005), S);
   } else if (pat === 'hoop') {
     x.fillStyle = alt;
-    for (let i = 0; i < 7; i++) x.fillRect(0, i * (S / 7) + S / 14, S, S / 14 * 1.8);
+    for (let i = 0; i < 7; i++) x.fillRect(0, i * (S / 7) + S / 14, S, S / 14);   // equal, as above
   } else if (pat === 'check') {
-    const n = 8, q = S / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const nu = 12, nv = 4, qu = S / nu, qv = S / nv;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
       x.fillStyle = ((i + j) % 2) ? alt : base;
-      x.fillRect(i * q, j * q, q + 1, q + 1);
+      x.fillRect(i * qu, j * qv, qu + 1, qv + 1);
     }
   } else if (pat === 'half') {
     x.fillStyle = alt; x.fillRect(0, 0, S / 2, S);
@@ -22046,9 +22261,55 @@ function makeKitTexture(kit, isGK) {
   } else if (pat === 'shoulder') {
     x.fillStyle = alt; x.fillRect(0, 0, S, S * .07);
     x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(0, S * .07, S, S * .02);
+  } else if (pat === 'side') {
+    // the flanks are u = .25 and .75
+    x.fillStyle = alt;
+    for (const u of [.25, .75]) x.fillRect(S * (u - .045), 0, S * .09, S);
+  } else if (pat === 'wave') {
+    x.strokeStyle = alt; x.lineWidth = S * .032; x.lineJoin = 'miter';
+    const n = 7, zig = 16;
+    for (let r = 0; r < n; r++) {
+      const y0 = S * (.10 + r * .125);
+      x.beginPath();
+      for (let k = 0; k <= zig; k++) x.lineTo(k * S / zig, y0 + (k % 2 ? S * .035 : -S * .035));
+      x.stroke();
+    }
+  } else if (pat === 'zigzag') {
+    const zig = 24, h = S * .045, amp = S * .04;
+    acc.forEach((col, r) => {
+      const y0 = S * .16 + r * h;
+      x.fillStyle = col; x.beginPath();
+      for (let k = 0; k <= zig; k++) x.lineTo(k * S / zig, y0 + (k % 2 ? amp : -amp));
+      for (let k = zig; k >= 0; k--) x.lineTo(k * S / zig, y0 + h + (k % 2 ? amp : -amp));
+      x.closePath(); x.fill();
+    });
+  } else if (pat === 'cross') {
+    /* Front half only: u in [.75, 1] ∪ [0, .25]. Drawn border-first so the
+       bar sits inside a stripe of accents[0]. */
+    const bar = (w, col) => {
+      x.fillStyle = col;
+      x.fillRect(S * (.94 - w / 2), 0, S * w, S);                 // the upright
+      x.fillRect(S * .75, S * (.30 - w * 1.4), S * .25, S * w * 2.8);  // the arm, left of the seam
+      x.fillRect(0, S * (.30 - w * 1.4), S * .25, S * w * 2.8);        // … and right of it
+    };
+    bar(.075, acc[0]); bar(.040, alt);
+  } else if (pat === 'band') {
+    x.fillStyle = alt; x.fillRect(0, S * .26, S, S * .12);
+  } else if (pat === 'tonal') {
+    /* Large shapes, a few per side, in the shirt's own colour a step down:
+       a tonal print is felt rather than read. Seeded off the colour so every
+       tonal shirt is not the same print. */
+    x.fillStyle = hexShade(c1, lum(c1) > .6 ? -.05 : -.045);
+    let sd = parseInt(c1.slice(1), 16) || 7;
+    const rnd = () => (sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    for (let i = 0; i < 22; i++) {
+      const cx = rnd() * S, cy = rnd() * S, r = S * (.04 + rnd() * .07);
+      x.save(); x.translate(cx, cy); x.rotate(rnd() * 3.14);
+      x.fillRect(-r, -r * .45, r * 2, r * .9); x.restore();
+    }
   }
   // collar band along the top edge of the wrap
-  x.fillStyle = isGK ? '#0f1114' : shade(c2, -.15);
+  x.fillStyle = gk ? shade(gk.body, -.15) : shade(c2, -.15);
   x.fillRect(0, 0, S, S * .035);
   // fabric weave + soft vertical shading so the torso doesn't read as flat plastic
   for (let i = 0; i < S; i += 4) { x.fillStyle = 'rgba(255,255,255,.022)'; x.fillRect(i, 0, 1, S); }
@@ -22073,10 +22334,16 @@ function colDist(a, b) {
   const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16);
   return Math.hypot((p >> 16) - (q >> 16), ((p >> 8) & 255) - ((q >> 8) & 255), (p & 255) - (q & 255));
 }
-/* Every side gets a change strip: light teams switch to their dark accent,
-   dark teams switch to white. Enough to break any clash. */
+/* THREE STRIPS A SIDE. 0 is the home kit; 1 is the nation's real 2026 away
+   kit (`team.away`), or the generated strip for a nation that has none on
+   file; 2 is always the generated strip — light teams switch to their dark
+   accent, dark teams to white — which is the one that breaks ANY clash, and
+   is what `pickChange` falls back to when the real away kit does not: a
+   white away shirt against a white home shirt is a real problem real
+   referees solve the same way. */
 function kitOf(team, variant) {
   if (!variant) return team.kit;
+  if (variant === 1 && team.away) return team.away;
   if (!team._alt) {
     const k = team.kit;
     const homeLight = lum(k[1]) > .55;
@@ -22086,6 +22353,12 @@ function kitOf(team, variant) {
     team._alt = ['solid', shirt, trim, hexShade(shirt, lum(shirt) > .55 ? -.06 : .04), shirt];
   }
   return team._alt;
+}
+/* Which change strip a side wears against a shirt it must not be mistaken
+   for: the real away kit when it is clear of it, the generated one when not. */
+const KIT_CLASH = 105;
+function pickChange(team, against) {
+  return team.away && colDist(team.away[1], against) >= KIT_CLASH ? 1 : 2;
 }
 function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
@@ -22098,12 +22371,12 @@ function lum(hex) {
 }
 const numCache = {};
 function makeNumberTexture(num, kit, isGK) {
-  const key = num + '|' + kit[1] + (isGK ? 'g' : '');
+  const bg = isGK ? kitGK(kit).body : kit[1];
+  const key = num + '|' + bg + (isGK ? 'g' : '');
   if (numCache[key]) return numCache[key];
   const { c, x } = cv(128, 160);
-  const bg = isGK ? '#1d1f24' : kit[1];
   x.clearRect(0, 0, 128, 160);
-  x.fillStyle = lum(isGK ? '#1d1f24' : bg) > .55 ? '#14161b' : '#f4f6fa';
+  x.fillStyle = lum(bg) > .55 ? '#14161b' : '#f4f6fa';
   x.font = '900 128px -apple-system, Helvetica, Arial, sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(String(num), 64, 84);
@@ -24675,8 +24948,18 @@ function buildCharacter(opts) {
   const skinHex = opts.skin || SKINS[0];
   const shirtMat = new THREE.MeshStandardMaterial({
     map: makeKitTexture(kit, isGK), color: 0xffffff, roughness: .84 });
-  const shortsMat = mkMat(isGK ? '#15171b' : kit[3], .88);
-  const sockMat   = mkMat(isGK ? '#15171b' : kit[4], .9);
+  /* THROUGH csrgb, for the reason the skin below gives: a hex handed
+     straight to a material is read as LINEAR, so the shorts and socks came
+     out a step paler than the same hex on the shirt beside them, which
+     arrives on an sRGB texture — navy shorts read royal, and an all-orange
+     kit was two oranges. */
+  const gkc = isGK ? kitGK(kit) : null;
+  const kmat = (hex, r) => mkMat(csrgb(new THREE.Color(), hex), r);
+  const shortsMat = kmat(gkc ? gkc.shorts : kit[3], .88);
+  const sockMat   = kmat(gkc ? gkc.shorts : kit[4], .9);
+  /* Sleeves a different colour from the body are a solid material; otherwise
+     they wear the shirt texture, stripes and all. */
+  const sleeveMat = !gkc && kit[5] ? kmat(kit[5], .84) : shirtMat;
   /* THROUGH csrgb, AND THIS IS A FIX RATHER THAN A CHOICE. A hex handed
      straight to a material is taken as a LINEAR albedo and then written out
      through sRGB encoding, so it renders far lighter and flatter than it
@@ -24699,7 +24982,7 @@ function buildCharacter(opts) {
         roughness: .80, metalness: 0, vertexColors: true })
     : mkMat(csrgb(new THREE.Color(), opts.hair || HAIRS[0]), .62);
   const bootMat   = mkMat(opts.boots || '#f2f4f7', .45, .1);
-  const trimMat   = mkMat(isGK ? '#3ad17a' : kit[2], .8);
+  const trimMat   = kmat(gkc ? gkc.trim : kit[2], .8);
 
   /* BUILD, drawn off the man's own seed. At match distance a face is nine
      pixels and none of it resolves; hair mass, kit and BUILD are the whole of
@@ -24840,7 +25123,7 @@ function buildCharacter(opts) {
     put(mg('miiSleeve' + sx + bi, () => [
       P(SP(.098 * bw * AR, 14, 12), [0, 0, 0], [1, .92, .90]),
       P(CY(.082 * bw * AR, .072 * bw * AR, .15, 12), [0, -.085, 0]),
-    ]), shirtMat, sh, 0, 0, 0);
+    ]), sleeveMat, sh, 0, 0, 0);
     const el = jnt(sh, 0, -.175, 0);
     put(geo('miiForearm' + sx, () => LIMB(.15, .068 * AR, .062 * AR, .10, .4, 12)), skinMat, el, 0, -.075, 0);
     const hand = put(geo('miiHand' + sx, () => SP(.088 * (isw ? .92 : 1), 14, 12)), gloveMat, el, 0, -.185, 0);
@@ -34836,7 +35119,7 @@ function startCelebration(team, onDone) {
   CELEB.trophy.visible = false;
   CELEB.trophy.scale.setScalar(.9);
   scene.add(CELEB.trophy);                 // pinned to the hand each frame, not parented
-  CELEB.conf = makeConfetti(M.teams[team].kit);
+  CELEB.conf = makeConfetti(kitOf(M.teams[team], (M.kitVar || [0, 0])[team]));
 
   M.live = false; ui.paused = false;
   ui.matchHud(false);
@@ -39857,15 +40140,22 @@ function renderKit() {
       stripHTML(kitOf(tm, M.kitVar[i])) +
       '<button class="pill' + (M.kitVar[i] === 0 ? ' sel' : '') + '" data-kit="' + i +
         '" data-v="0">' + esc(TXT('kit.home')) + '</button>' +
-      '<button class="pill' + (M.kitVar[i] === 1 ? ' sel' : '') + '" data-kit="' + i +
+      '<button class="pill' + (M.kitVar[i] >= 1 ? ' sel' : '') + '" data-kit="' + i +
         '" data-v="1">' + esc(TXT('kit.change')) + '</button>';
     host.appendChild(row);
   });
   host.querySelectorAll('[data-kit]').forEach(b => {
-    b.onclick = () => { M.kitVar[+b.dataset.kit] = +b.dataset.v; renderKit(); };
+    /* "Change" is the real away kit unless that clashes with what the other
+       side is wearing, and then the generated strip — see `pickChange`. */
+    b.onclick = () => {
+      const i = +b.dataset.kit, o = 1 - i;
+      M.kitVar[i] = +b.dataset.v ? pickChange(BY[i ? pendingMatch.b : pendingMatch.a],
+        kitOf(BY[o ? pendingMatch.b : pendingMatch.a], M.kitVar[o])[1]) : 0;
+      renderKit();
+    };
   });
   const ka = kitOf(BY[pendingMatch.a], M.kitVar[0]), kb = kitOf(BY[pendingMatch.b], M.kitVar[1]);
-  const clash = colDist(ka[1], kb[1]) < 105;
+  const clash = colDist(ka[1], kb[1]) < KIT_CLASH;
   /* Ink-dark green and amber, 5.7:1 and 6.0:1 on the paper card.  They were
      #4ade80 and #f8b24a — the HUD's colours, meant for the dark pitch — and on
      paper they measured 1.5:1 and 1.6:1, under half of the 4.5 readable text
@@ -39900,7 +40190,7 @@ function launchMatch(a, b, userIsA, label, onDone, round, knockout, pro, mp, fri
                    comp: friendly || (pro && !mp) ? ''
                        : HIST ? TXT(HIST.comp) + ' ' + HIST.year : TXT(FORMAT.name) };
   // default the opponent into a change strip if the home kits are too close
-  M.kitVar = [0, colDist(BY[a].kit[1], BY[b].kit[1]) < 105 ? 1 : 0];
+  M.kitVar = [0, colDist(BY[a].kit[1], BY[b].kit[1]) < KIT_CLASH ? pickChange(BY[b], BY[a].kit[1]) : 0];
   renderKit();
   ui.show('scrKit');
 }
@@ -42592,6 +42882,7 @@ if (typeof window !== 'undefined' && window.__TEST__) window.__TEST__({
   advanceRound, myTie, settleTie,
   simRestOfRound, runToEnd, simScore, simShootout, startMatch, tickMatch,
   buildTeams, resetFormation, bPos, bVel, bOmega, buildCharacter, SKINS, HAIRS, HAIR_STYLES,
+  kitOf, pickChange, kitGK, colDist,
   /* The pitch itself, and which way a team is playing.  Exported because the
      alternative is what the harnesses were already doing — writing 47.6 and
      31 and "team 0 attacks +x in half 1" into a check by hand, which is the
